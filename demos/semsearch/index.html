@@ -57,8 +57,8 @@ body{
 .card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
 .card-head h2{margin:0;font-size:14.5px;font-weight:700}
 .pill{
-  font-size:11.5px;color:var(--accent);background:var(--accent-soft);
-  padding:3px 9px;border-radius:999px;white-space:nowrap;font-weight:600;
+  font-size:12.5px;color:var(--accent);background:var(--accent-soft);
+  padding:4px 10px;border-radius:999px;white-space:nowrap;font-weight:700;
 }
 
 /* ---------- drop zone ---------- */
@@ -261,7 +261,7 @@ body{
       <ul class="filelist" id="fileList"></ul>
 
       <div class="mini-actions">
-        <button class="linkbtn" id="loadSamples" type="button">جرّب ٥ ملفات جاهزة</button>
+        <button class="linkbtn" id="loadSamples" type="button">جرّب 5 ملفات جاهزة</button>
         <button class="linkbtn danger" id="clearAll" type="button">مسح الكل</button>
       </div>
     </section>
@@ -283,9 +283,9 @@ body{
     <section class="card testcard">
       <div class="card-head">
         <h2>اختبار المحرك</h2>
-        <span class="pill" id="testStat">١٠ أسئلة</span>
+        <span class="pill" id="testStat">10 أسئلة</span>
       </div>
-      <p class="hint">بيسأل ١٠ أسئلة على الملفات الجاهزة ويتأكد إن الملف الصح هو اللي رجع.</p>
+      <p class="hint">بيسأل 10 أسئلة على الملفات الجاهزة ويتأكد إن الملف الصح هو اللي رجع.</p>
       <button class="btn primary full" id="runTest" type="button">شغّل الاختبار</button>
       <ol class="testlist" id="testList"></ol>
     </section>
@@ -777,6 +777,16 @@ body{
   var E = window.Engine, S = window.SAMPLES;
   var AR = '٠١٢٣٤٥٦٧٨٩';
   function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return AR[+d]; }); }
+  /* الأعداد المعروضة بأرقام لاتينية: ٥ العربية بتتقري صفر في الأحجام الصغيرة */
+  function countPhrase(n, one, two, few, many) {
+    if (n === 1) return '1 ' + one;
+    if (n === 2) return two;
+    if (n >= 3 && n <= 10) return n + ' ' + few;
+    return n + ' ' + many;
+  }
+  function filesPhrase(n) { return countPhrase(n, 'ملف', 'ملفين', 'ملفات', 'ملف'); }
+  function chunksPhrase(n) { return countPhrase(n, 'مقطع', 'مقطعين', 'مقاطع', 'مقطع'); }
+  function resultsPhrase(n) { return countPhrase(n, 'نتيجة', 'نتيجتين', 'نتايج', 'نتيجة'); }
   function esc(s) {
     return String(s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -839,7 +849,7 @@ body{
       li.innerHTML =
         '<span class="ftype">' + esc(ext) + '</span>' +
         '<span class="fname">' + esc(f.name) + '</span>' +
-        '<span class="fchunks">' + ar(chunks) + ' مقطع</span>';
+        '<span class="fchunks">' + chunksPhrase(chunks) + '</span>';
       var del = document.createElement('button');
       del.className = 'fdel';
       del.type = 'button';
@@ -856,7 +866,7 @@ body{
     });
     var n = state.files.length;
     var chunks = state.index ? state.index.docs.length : 0;
-    $('filesStat').textContent = n ? (ar(n) + ' ملف · ' + ar(chunks) + ' مقطع') : 'مفيش ملفات';
+    $('filesStat').textContent = n ? (filesPhrase(n) + ' · ' + chunksPhrase(chunks)) : 'مفيش ملفات';
   }
 
   function loadSamples() {
@@ -959,14 +969,14 @@ body{
     var files = {};
     res.forEach(function (r) { files[r.fileId] = 1; });
     var fileCount = Object.keys(files).length;
-    var html = '<div class="res-head"><h2>أقرب المقاطع</h2><span>' + ar(res.length) + ' نتيجة · ' + ar(fileCount) + ' ملف</span></div>';
+    var html = '<div class="res-head"><h2>أقرب المقاطع</h2><span>' + resultsPhrase(res.length) + ' · ' + filesPhrase(fileCount) + '</span></div>';
     res.forEach(function (r, i) {
       var pct = Math.max(8, Math.round((r.score / top) * 100));
       html += '<article class="res">' +
         '<div class="res-top">' +
-        '<span class="rank">' + ar(i + 1) + '</span>' +
+        '<span class="rank">' + (i + 1) + '</span>' +
         '<span class="res-file">' + esc(r.fileName) + '</span>' +
-        '<span class="res-score">' + ar(pct) + '٪</span>' +
+        '<span class="res-score">' + pct + '٪</span>' +
         '</div>' +
         '<p class="snippet">' + snippetHTML(r.text, keys, 235) + '</p>' +
         '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
@@ -996,7 +1006,7 @@ body{
       );
     });
     $('testList').innerHTML = rows.join('');
-    $('testStat').textContent = ar(pass) + '/' + ar(S.questions.length);
+    $('testStat').textContent = pass + '/' + S.questions.length;
     $('testStat').style.background = pass === S.questions.length ? '' : '#fdecea';
     $('testStat').style.color = pass === S.questions.length ? '' : '#b0473c';
   }
@@ -1069,7 +1079,7 @@ body{
       state.files = [];
       rebuild(); renderFiles(); save();
       $('testList').innerHTML = '';
-      $('testStat').textContent = ar(S.questions.length) + ' أسئلة';
+      $('testStat').textContent = S.questions.length + ' أسئلة';
       renderEmpty('ارفع ملف أو الزق نص الأول، وبعدها اسأل بأي صيغة تحبها.', 'لسه مفيش ملفات');
     });
     $('runTest').addEventListener('click', runTest);
