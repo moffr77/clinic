@@ -175,16 +175,21 @@
   .sheet .sub2{font-size:13px;color:var(--muted);margin-bottom:12px}
   .sheet-actions{display:flex;gap:8px;margin-top:12px}
   .sheet-actions .btn{flex:1}
+  .sheet-actions .btn-danger{background:#b91c1c;border-color:#b91c1c;color:#fff}
 
   /* toast */
   .toast{
-    position:fixed;inset-inline:16px;bottom:92px;z-index:50;background:#0f172a;color:#fff;font-size:13.5px;
+    position:fixed;inset-inline:16px;bottom:92px;z-index:35;background:#0f172a;color:#fff;font-size:13.5px;
     padding:11px 14px;border-radius:12px;text-align:center;box-shadow:0 6px 20px rgba(15,23,42,.25);
     transition:opacity .35s ease, transform .35s ease;max-width:448px;margin:0 auto
   }
   .toast.out{opacity:0;transform:translateY(6px)}
   .foot{margin:18px 0 8px;text-align:center}
   .foot button{background:none;border:0;color:#94a3b8;font-family:inherit;font-size:12px;text-decoration:underline;cursor:pointer;padding:8px}
+  .danger-zone{margin:20px 0 10px;padding-top:14px;border-top:1px solid var(--line)}
+  .danger-zone .hint{font-size:11.5px;color:var(--muted);text-align:center;margin:0 0 8px}
+  .btn-danger{background:#fff5f5;border-color:#fca5a5;color:#b91c1c;font-weight:700}
+  .btn-danger:active{background:#fee2e2}
 </style>
 </head>
 <body>
@@ -588,7 +593,10 @@ function viewPatient(){
     + '</div>'
     + '<div class="sec-head"><h2>تاريخ الزيارات</h2></div>'
     + '<div class="card">'+visits+'</div>'
-    + '<div class="foot"><button data-act="patient:delete" data-id="'+p.id+'">حذف المريض وكل بياناته</button></div>'
+    + '<div class="danger-zone">'
+    +   '<p class="hint">الحذف نهائي وبيشيل كل مواعيد المريض وتحصيلاته</p>'
+    +   '<button class="btn btn-danger btn-block" data-act="patient:delete" data-id="'+p.id+'">حذف المريض وكل بياناته</button>'
+    + '</div>'
     + '</main>';
 }
 
