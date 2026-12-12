@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="ar-EG" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تفريغ صوت بالعامية المصرية</title>
+<link rel="icon" href="data:,">
+<!--
+  ملاحظات صريحة عن الحدود التقنية (مكتوبة هنا وفي آخر الصفحة للمستخدم):
+
+  1) تحويل الصوت لنص بيتم عن طريق Web Speech API (webkitSpeechRecognition) بـ lang="ar-EG".
+     ده بيشتغل على Chrome و Edge (كمبيوتر وأندرويد). مش بيشتغل على Firefox.
+     على iPhone/Safari الدعم محدود أو مش موجود.
+  2) Web Speech API محتاج إنترنت. الصوت بيتبعت لسيرفر جوجل ويرجع نص، مفيش تحويل أوفلاين جوه المتصفح.
+     لو النت قطع، هيظهر خطأ "محتاج إنترنت".
+  3) الملف الصوتي اللي بيترفع بيتشغّل في الصفحة وبيتعرض مدته، لكن تحويله لنص أوتوماتيك
+     محتاج سيرفر/API. البدائل الموجودة في الصفحة: تشغيل الملف وتسجيله بالمايك، أو الكتابة اليدوية.
+     فيه هوك جاهز في الجافاسكريبت اسمه TRANSCRIBE_ENDPOINT لو حبيت توصله بسيرفر بتاعك.
+  4) الصفحة كلها ملف واحد، مفيش أي ملفات خارجية، فالشكل بيشتغل أوفلاين، لكن التحويل نفسه لأ.
+-->
+<style>
+  :root{
+    --bg:#0f1720;
+    --card:#17212b;
+    --card2:#1e2a36;
+    --line:#2a3a49;
+    --text:#eaf1f7;
+    --muted:#9db0c2;
+    --accent:#25c2a0;
+    --accent-d:#12a184;
+    --rec:#ff4d5e;
+    --warn:#ffc45c;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  :root{color-scheme:dark}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:"Segoe UI","Noto Naskh Arabic",Tahoma,"Geeza Pro",system-ui,sans-serif;
+    font-size:15px;
+    line-height:1.6;
+    -webkit-text-size-adjust:100%;
+  }
+  .app{width:360px;max-width:100%;margin:0 auto;padding:14px 12px 26px;}
+  header h1{font-size:19px;margin:4px 0 6px;line-height:1.35}
+  header p{margin:0 0 14px;color:var(--muted);font-size:13px}
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:14px;
+    margin-bottom:12px;
+  }
+  /* ===== زرار التسجيل ===== */
+  .rec-wrap{text-align:center}
+  .rec-btn{
+    width:104px;height:104px;border-radius:50%;
+    border:none;cursor:pointer;
+    background:linear-gradient(160deg,var(--accent),var(--accent-d));
+    color:#04231d;
+    font-size:15px;font-weight:700;
+    display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    box-shadow:0 8px 22px rgba(37,194,160,.28);
+    transition:transform .12s ease, box-shadow .2s ease, background .2s ease;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .rec-btn:active{transform:scale(.96)}
+  .rec-btn .ico{font-size:26px;line-height:1}
+  .rec-btn[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none}
+  .rec-btn.rec-on{
+    background:linear-gradient(160deg,#ff5f6d,#e01f36);
+    color:#fff;
+    box-shadow:0 0 0 0 rgba(255,77,94,.55);
+    animation:pulse 1.6s infinite;
+  }
+  @keyframes pulse{
+    0%{box-shadow:0 0 0 0 rgba(255,77,94,.5)}
+    70%{box-shadow:0 0 0 18px rgba(255,77,94,0)}
+    100%{box-shadow:0 0 0 0 rgba(255,77,94,0)}
+  }
+  .timer{
+    font-variant-numeric:tabular-nums;
+    font-size:26px;font-weight:700;letter-spacing:1px;
+    margin-top:10px;
+  }
+  .timer.live{color:var(--rec)}
+  .meter{height:6px;background:#0b1319;border-radius:99px;overflow:hidden;margin:8px 0 6px}
+  .meter span{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--warn));transition:width .08s linear}
+  .status{font-size:12.5px;color:var(--muted);min-height:20px}
+  .status.err{color:#ff9aa4}
+  .status.ok{color:var(--accent)}
+  .live-box{
+    margin-top:10px;padding:9px 10px;
+    background:#0b1319;border:1px dashed var(--line);border-radius:10px;
+    font-size:13px;color:#c8d7e4;text-align:right;
+    max-height:92px;overflow:auto;
+  }
+  .live-box b{color:var(--warn);font-weight:600;font-size:11px;display:block;margin-bottom:3px}
+  /* ===== رفع ملف ===== */
+  .file-row{display:flex;align-items:center;gap:8px}
+  .file-btn{
+    flex:1;display:flex;align-items:center;justify-content:center;gap:6px;text-align:center;cursor:pointer;
+    background:var(--card2);border:1px dashed var(--line);
+    border-radius:10px;padding:11px 8px;font-size:13.5px;color:var(--text);
+  }
+  .file-btn:active{background:#233240}
+  #fileInput{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+  .file-info{margin-top:10px;font-size:12.5px;color:var(--muted)}
+  .file-info .name{color:var(--text);word-break:break-all}
+  audio{width:100%;margin-top:8px;height:36px}
+  .hint{
+    margin-top:10px;padding:9px 10px;border-radius:10px;
+    background:rgba(255,196,92,.09);
+    border:1px solid rgba(255,196,92,.35);
+    color:#ffd79a;font-size:12px;line-height:1.55;
+  }
+  /* ===== النص ===== */
+  .row{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+  .row h2{font-size:14px;margin:0}
+  .row .count{font-size:11.5px;color:var(--muted)}
+  .saved{color:var(--accent);opacity:0;transition:opacity .25s;margin-inline-end:4px}
+  .saved.on{opacity:1}
+  textarea{
+    width:100%;min-height:150px;resize:vertical;
+    background:#0b1319;color:var(--text);
+    border:1px solid var(--line);border-radius:10px;
+    padding:10px;font-family:inherit;font-size:14px;line-height:1.9;
+    outline:none;
+  }
+  textarea:focus{border-color:var(--accent)}
+  .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .actions button{
+    font-family:inherit;font-size:13.5px;font-weight:600;
+    padding:10px 6px;border-radius:10px;cursor:pointer;
+    border:1px solid var(--line);background:var(--card2);color:var(--text);
+    -webkit-tap-highlight-color:transparent;
+  }
+  .actions button:active{transform:scale(.98)}
+  .actions .primary{background:var(--accent);border-color:var(--accent);color:#04231d}
+  .actions .danger{color:#ff9aa4}
+  .actions button[disabled]{opacity:.42;cursor:not-allowed}
+  /* ===== ملاحظات ===== */
+  .notes{
+    background:transparent;border:1px solid var(--line);border-radius:var(--radius);
+    padding:12px 14px;font-size:12px;color:var(--muted);
+  }
+  .notes h3{font-size:12.5px;color:var(--text);margin:0 0 6px}
+  .notes ul{margin:0;padding-inline-start:16px}
+  .notes li{margin-bottom:5px}
+  /* ===== توست ===== */
+  #toast{
+    position:fixed;bottom:16px;left:50%;transform:translateX(-50%) translateY(20px);
+    background:#eaf1f7;color:#0f1720;font-size:13px;font-weight:600;
+    padding:9px 16px;border-radius:99px;opacity:0;pointer-events:none;
+    transition:opacity .2s ease, transform .2s ease;z-index:99;white-space:nowrap;
+    max-width:330px;overflow:hidden;text-overflow:ellipsis;
+  }
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  [hidden]{display:none !important}
+</style>
+</head>
+<body>
+<main class="app">
+  <header>
+    <h1>تفريغ صوت بالعامية المصرية</h1>
+    <p>سجّل من المايك أو ارفع ملف صوتي، والنص بيتكتب لوحده، وتقدر تعدّله وتنزّله.</p>
+  </header>
+
+  <!-- التسجيل -->
+  <section class="card rec-wrap">
+    <button id="recBtn" class="rec-btn" type="button" aria-pressed="false">
+      <span class="ico" id="recIco"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><line x1="12" y1="17.5" x2="12" y2="21"/></svg></span>
+      <span id="recLabel">سجّل</span>
+    </button>
+    <div class="timer" id="timer">00:00</div>
+    <div class="meter" aria-hidden="true"><span id="meterBar"></span></div>
+    <div class="status" id="status" role="status" aria-live="polite">جاهز للتسجيل</div>
+    <div class="live-box" id="live" hidden><b>بيسمع دلوقتي…</b><span id="liveText"></span></div>
+  </section>
+
+  <!-- رفع ملف -->
+  <section class="card">
+    <div class="file-row">
+      <label class="file-btn" for="fileInput"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4l2 2.2h7A1.5 1.5 0 0 1 19 9.7v7.8A1.5 1.5 0 0 1 17.5 19h-13A1.5 1.5 0 0 1 3 17.5z"/></svg><span>ارفع ملف صوتي من الجهاز</span></label>
+      <input type="file" id="fileInput" accept="audio/*,.mp3,.wav,.m4a,.ogg,.webm,.aac,.opus">
+    </div>
+    <div class="file-info" id="fileInfo" hidden>
+      <div>الملف: <span class="name" id="fileName"></span> <span id="fileMeta"></span></div>
+      <audio id="player" controls preload="metadata"></audio>
+      <div class="hint" id="fileHint">
+        الملف بيتشغّل هنا ومدته ظاهرة، لكن تحويله لنص أوتوماتيك محتاج سيرفر/API، مش بيحصل جوه المتصفح.
+        البديل: شغّل الملف وسجّل من المايك وهو شغال، أو اكتب النص بإيدك تحت.
+      </div>
+    </div>
+  </section>
+
+  <!-- النص -->
+  <section class="card">
+    <div class="row">
+      <h2>النص المكتوب</h2>
+      <span class="count"><span class="saved" id="savedTag">محفوظ ✓</span><span id="counter">0 كلمة</span></span>
+    </div>
+    <textarea id="ta" placeholder="هنا هيظهر النص. تقدر تعدّله أو تكتب فيه بإيدك من الأول." spellcheck="false"></textarea>
+    <div class="actions">
+      <button id="copyBtn" class="primary" type="button">انسخ</button>
+      <button id="dlBtn" type="button">نزّل النص</button>
+      <button id="paraBtn" type="button">رتّب لفقرات</button>
+      <button id="clearBtn" class="danger" type="button">امسح</button>
+    </div>
+  </section>
+
+  <!-- حدود حقيقية -->
+  <section class="notes">
+    <h3>الحقيقة عن اللي شغال واللي لأ</h3>
+    <ul>
+      <li>التحويل بيشتغل على <b>Chrome</b> و<b>Edge</b> (كمبيوتر وأندرويد). مش بيشتغل على Firefox، وعلى iPhone/Safari الدعم محدود أو مش موجود.</li>
+      <li>التحويل <b>محتاج إنترنت</b>. الصوت بيتبعت لسيرفر التحويل ويرجع نص، فمفيش تفريغ أوفلاين جوه المتصفح. لو النت قطع، الصفحة بتقولك.</li>
+      <li>الملف الصوتي المرفوع <b>مش بيتفرّغ أوتوماتيك</b> من غير سيرفر. بتقدر تسمعه وتسجّله بالمايك، أو تكتب بإيدك.</li>
+      <li>لو المايك مش متاح أو المتصفح مش بيدعم، لسه بتقدر تسجّل الصوت وتنزّله، وتكتب النص بإيدك.</li>
+    </ul>
+  </section>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  // لو عندك سيرفر تفريغ، حط رابطه هنا: لازم يقبل POST (FormData فيها ملف اسمه "audio")
+  // ويرجّع JSON فيه { text: "..." }. سايبه فاضي معناها مقفول.
+  var TRANSCRIBE_ENDPOINT = "";
+
+  var $ = function(id){ return document.getElementById(id); };
+  var recBtn = $("recBtn"), recIco = $("recIco"), recLabel = $("recLabel"),
+      timerEl = $("timer"), meterBar = $("meterBar"), statusEl = $("status"),
+      liveEl = $("live"), liveText = $("liveText"),
+      ta = $("ta"), counter = $("counter"),
+      copyBtn = $("copyBtn"), dlBtn = $("dlBtn"), paraBtn = $("paraBtn"), clearBtn = $("clearBtn"),
+      savedTag = $("savedTag"),
+      fileInput = $("fileInput"), fileInfo = $("fileInfo"), fileName = $("fileName"),
+      fileMeta = $("fileMeta"), player = $("player"), fileHint = $("fileHint"),
+      toastEl = $("toast");
+
+  var ICON_MIC = '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><line x1="12" y1="17.5" x2="12" y2="21"/></svg>';
+  var ICON_STOP = '<svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>';
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+
+  // النص بيتحفظ في المتصفح، عشان لو الصفحة اتعملها ريلود بالغلط النص ميروحش
+  var LS_KEY = "tafrig.text.v1";
+  var saveTimer = null;
+
+  function saveNow(show){
+    try{
+      if(ta.value.trim()) localStorage.setItem(LS_KEY, ta.value);
+      else localStorage.removeItem(LS_KEY);
+    }catch(e){ return; }
+    if(show){
+      savedTag.classList.add("on");
+      clearTimeout(saveNow._t);
+      saveNow._t = setTimeout(function(){ savedTag.classList.remove("on"); }, 1400);
+    }
+  }
+  function saveSoon(){ clearTimeout(saveTimer); saveTimer = setTimeout(function(){ saveNow(true); }, 500); }
+
+  function loadSaved(){
+    try{
+      var v = localStorage.getItem(LS_KEY);
+      if(v && v.trim()){ ta.value = v; }
+    }catch(e){}
+  }
+
+  var st = {
+    recording: false,
+    t0: 0,
+    tick: null,
+    rec: null,            // SpeechRecognition
+    wantRec: false,       // المفروض التحويل شغال؟
+    restarts: 0,
+    lastFinalAt: 0,
+    stream: null,
+    mr: null,
+    chunks: [],
+    audioUrl: null,
+    ac: null,
+    analyser: null,
+    raf: null,
+    recErr: null,
+    recErrMsg: "",
+    gotAudio: false,
+    clearArmed: false,
+    clearTimer: null,
+    lang: "ar-EG"
+  };
+
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function(){ toastEl.classList.remove("show"); }, 1900);
+  }
+
+  function setStatus(msg, kind){
+    statusEl.textContent = msg;
+    statusEl.className = "status" + (kind ? " " + kind : "");
+  }
+
+  function fmt(ms){
+    var s = Math.floor(ms/1000);
+    var m = Math.floor(s/60);
+    var r = s % 60;
+    return (m<10?"0":"")+m+":"+(r<10?"0":"")+r;
+  }
+
+  // ================= النص =================
+  function updateCounter(){
+    var t = ta.value.trim();
+    var words = t ? t.split(/\s+/).length : 0;
+    counter.textContent = words + " كلمة";
+    var empty = t.length === 0;
+    copyBtn.disabled = empty;
+    dlBtn.disabled = empty;
+    paraBtn.disabled = empty;
+    clearBtn.disabled = empty;
+  }
+
+  function afterChange(){
+    updateCounter();
+    saveSoon();
+  }
+
+  function appendFinal(txt){
+    var clean = (txt || "").replace(/\s+/g, " ").trim();
+    if(!clean) return;
+    var now = Date.now();
+    var gap = st.lastFinalAt ? now - st.lastFinalAt : 0;
+    st.lastFinalAt = now;
+
+    var cur = ta.value;
+    var sep = "";
+    if(cur.trim()){
+      var paras = cur.split(/\n{2,}/);
+      var lastPara = paras[paras.length-1] || "";
+      var endsSentence = /[.؟!]$/.test(lastPara.trim());
+      if(gap > 1800 || lastPara.length > 320 || (endsSentence && lastPara.length > 170)){
+        sep = "\n\n";
+      } else {
+        sep = " ";
+      }
+    }
+    ta.value = cur.replace(/\s+$/, "") + (cur.trim()? sep : "") + clean;
+    afterChange();
+    ta.scrollTop = ta.scrollHeight;
+  }
+
+  function splitParagraphs(text){
+    var flat = text.replace(/[ \t]+/g, " ").replace(/\n{2,}/g, "\n").trim();
+    if(!flat) return "";
+    var parts = flat.split(/\n/).join(" ").split(/(?<=[.؟!،])\s+/);
+    var out = [], buf = "";
+    for(var i=0;i<parts.length;i++){
+      var p = parts[i].trim();
+      if(!p) continue;
+      if(buf && (buf.length + p.length + 1) > 260){
+        out.push(buf.trim());
+        buf = p;
+      } else {
+        buf = buf ? buf + " " + p : p;
+      }
+    }
+    if(buf.trim()) out.push(buf.trim());
+    return out.join("\n\n");
+  }
+
+  // ================= التسجيل =================
+  function startMeter(stream){
+    try{
+      var AC = window.AudioContext || window.webkitAudioContext;
+      st.ac = new AC();
+      var src = st.ac.createMediaStreamSource(stream);
+      st.analyser = st.ac.createAnalyser();
+      st.analyser.fftSize = 512;
+      src.connect(st.analyser);
+      var data = new Uint8Array(st.analyser.frequencyBinCount);
+      var loop = function(){
+        if(!st.recording){ return; }
+        st.analyser.getByteTimeDomainData(data);
+        var peak = 0;
+        for(var i=0;i<data.length;i++){
+          var v = Math.abs(data[i]-128);
+          if(v>peak) peak = v;
+        }
+        var pct = Math.min(100, Math.round(peak/128*140));
+        meterBar.style.width = pct + "%";
+        st.raf = requestAnimationFrame(loop);
+      };
+      loop();
+    }catch(e){ /* المتصفح مش مدعوم للتحليل، مش مشكلة */ }
+  }
+
+  function stopMeter(){
+    if(st.raf) cancelAnimationFrame(st.raf);
+    st.raf = null;
+    meterBar.style.width = "0%";
+    if(st.ac && st.ac.state !== "closed"){ st.ac.close().catch(function(){}); }
+    st.ac = null; st.analyser = null;
+  }
+
+  // بعض تسجيلات webm بترجع مدة غير معروفة (Infinity) لحد ما نعمل seek كبير
+  function fixWebmDuration(el, cb){
+    var apply = function(){
+      if(isFinite(el.duration) && el.duration > 0){ cb(el.duration); return true; }
+      return false;
+    };
+    el.addEventListener("loadedmetadata", function(){
+      if(apply()) return;
+      el.currentTime = 1e101;
+      el.addEventListener("timeupdate", function once(){
+        el.removeEventListener("timeupdate", once);
+        el.currentTime = 0;
+        apply();
+      });
+    });
+  }
+
+  function startRecognition(){
+    if(!SR) return;
+    if(st.rec) { try{ st.rec.abort(); }catch(e){} st.rec = null; }
+    var r = new SR();
+    r.lang = st.lang;
+    r.continuous = true;
+    r.interimResults = true;
+    r.maxAlternatives = 1;
+
+    r.onstart = function(){
+      st.restarts = 0;
+      setStatus("بيسجّل… بتكلم عادي", "ok");
+    };
+
+    r.onresult = function(ev){
+      var interim = "";
+      for(var i = ev.resultIndex; i < ev.results.length; i++){
+        var res = ev.results[i];
+        if(res.isFinal){
+          appendFinal(res[0] && res[0].transcript);
+        } else {
+          interim += (res[0] && res[0].transcript) || "";
+        }
+      }
+      if(interim.trim()){
+        liveEl.hidden = false;
+        liveText.textContent = interim.trim();
+      } else {
+        liveText.textContent = "";
+        liveEl.hidden = true;
+      }
+    };
+
+    r.onerror = function(ev){
+      var code = ev.error || "unknown";
+      st.recErr = code;
+      if(code === "no-speech" || code === "aborted"){
+        return; // عادي، هيحاول تاني لوحده
+      }
+      if(code === "network"){
+        setStatus("التحويل محتاج إنترنت. الصوت بيتسجل عادي وتقدر تنزّله.", "err");
+        st.wantRec = false;
+      } else if(code === "not-allowed" || code === "service-not-allowed"){
+        setStatus("المايك مقفول أو التحويل مش مسموح في المتصفح ده. افتح صلاحية المايك.", "err");
+        st.wantRec = false;
+      } else if(code === "audio-capture"){
+        setStatus("خدمة التحويل مش قادرة توصل للصوت. التسجيل شغال عادي، وتقدر تكتب بإيدك.", "err");
+        st.wantRec = false;
+      } else if(code === "language-not-supported"){
+        setStatus("اللغة دي مش مدعومة في المتصفح ده.", "err");
+        st.wantRec = false;
+      } else {
+        setStatus("حصل خطأ في التحويل: " + code, "err");
+      }
+    };
+
+    r.onend = function(){
+      if(st.wantRec && st.recording && st.restarts < 40){
+        st.restarts++;
+        try{ r.start(); }catch(e){
+          setTimeout(function(){ if(st.wantRec && st.recording){ try{ r.start(); }catch(e2){} } }, 350);
+        }
+      }
+    };
+
+    st.rec = r;
+    try{ r.start(); }catch(e){
+      setStatus("مش عارف أشغّل التحويل: " + (e && e.message ? e.message : e), "err");
+    }
+  }
+
+  function startRecording(){
+    if(st.recording) return;
+    st.recording = true;
+    st.wantRec = !!SR;
+    st.lastFinalAt = 0;
+    st.restarts = 0;
+    st.recErr = null;
+    st.recErrMsg = "";
+    st.gotAudio = false;
+    st.t0 = Date.now();
+    recBtn.classList.add("rec-on");
+    recBtn.setAttribute("aria-pressed","true");
+    recIco.innerHTML = ICON_STOP;
+    recLabel.textContent = "وقّف";
+    timerEl.classList.add("live");
+    timerEl.textContent = "00:00";
+    liveEl.hidden = true;
+    liveText.textContent = "";
+
+    st.tick = setInterval(function(){
+      timerEl.textContent = fmt(Date.now() - st.t0);
+    }, 200);
+
+    if(!SR){
+      setStatus("المتصفح ده مش بيدعم تحويل الصوت لنص. بنسجّل الصوت بس، وتقدر تنزّله وتكتب بإيدك.", "err");
+    } else {
+      setStatus("بيفتح المايك…");
+    }
+
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      setStatus("المتصفح مش بيسمح بالوصول للمايك من الصفحة دي.", "err");
+      if(SR) startRecognition();
+      return;
+    }
+
+    navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true, autoGainControl:true}})
+      .then(function(stream){
+        st.stream = stream;
+        startMeter(stream);
+
+        // تسجيل الصوت نفسه (عشان تقدر تنزّله)
+        try{
+          if(window.MediaRecorder){
+            var mime = "";
+            var cands = ["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/ogg"];
+            for(var i=0;i<cands.length;i++){
+              if(MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(cands[i])){ mime = cands[i]; break; }
+            }
+            st.chunks = [];
+            st.mr = new MediaRecorder(stream, mime ? {mimeType:mime} : undefined);
+            st.mr.ondataavailable = function(e){ if(e.data && e.data.size){ st.chunks.push(e.data); st.gotAudio = true; } };
+            st.mr.onstop = function(){
+              if(!st.chunks.length) return;
+              var blob = new Blob(st.chunks, {type: st.chunks[0].type || "audio/webm"});
+              if(st.audioUrl) URL.revokeObjectURL(st.audioUrl);
+              st.audioUrl = URL.createObjectURL(blob);
+              fileInfo.hidden = false;
+              fileName.textContent = "تسجيل الصفحة (" + Math.round(blob.size/1024) + " كيلوبايت)";
+              fileMeta.textContent = "";
+              player.src = st.audioUrl;
+              fixWebmDuration(player, function(d){ fileMeta.textContent = "(" + fmt(d*1000) + ")"; });
+              fileHint.textContent = "ده الصوت اللي سجلته. تقدر تسمعه وتنزّله من غير ما تعتمد على التحويل.";
+              var dl = document.createElement("button");
+              dl.textContent = "نزّل التسجيل";
+              dl.className = "file-btn";
+              dl.style.marginTop = "8px";
+              dl.onclick = function(){
+                var a = document.createElement("a");
+                a.href = st.audioUrl;
+                a.download = "tasgeel-" + stamp() + ".webm";
+                document.body.appendChild(a); a.click(); a.remove();
+              };
+              if(!$("dlAudio")){ dl.id = "dlAudio"; fileInfo.appendChild(dl); }
+            };
+            st.mr.start(1000);
+          }
+        }catch(e){ /* مش مشكلة، التحويل لسه شغال */ }
+
+        if(SR) startRecognition();
+      })
+      .catch(function(err){
+        var n = err && err.name ? err.name : "";
+        st.recErr = n || "mic";
+        if(n === "NotAllowedError" || n === "SecurityError"){
+          st.recErrMsg = "المايك مقفول. اضغط على أيقونة القفل جنب عنوان الصفحة واسمح بالمايك";
+        } else if(n === "NotFoundError" || n === "DevicesNotFoundError"){
+          st.recErrMsg = "مفيش مايك متوصل بالجهاز";
+        } else if(n === "NotReadableError"){
+          st.recErrMsg = "المايك مشغول بتطبيق تاني";
+        } else {
+          st.recErrMsg = "مش قادر أوصل للمايك" + (err && err.message ? ": " + err.message : "");
+        }
+        stopRecording();
+      });
+  }
+
+  function stopRecording(){
+    if(!st.recording) return;
+    st.recording = false;
+    st.wantRec = false;
+    recBtn.classList.remove("rec-on");
+    recBtn.setAttribute("aria-pressed","false");
+    recIco.innerHTML = ICON_MIC;
+    recLabel.textContent = "سجّل";
+    timerEl.classList.remove("live");
+    clearInterval(st.tick); st.tick = null;
+    stopMeter();
+    liveEl.hidden = true;
+
+    if(st.rec){ try{ st.rec.stop(); }catch(e){} }
+    if(st.mr && st.mr.state !== "inactive"){ try{ st.mr.stop(); }catch(e){} }
+    if(st.stream){ st.stream.getTracks().forEach(function(t){ t.stop(); }); st.stream = null; }
+
+    if(st.recErr){
+      var why = st.recErrMsg || (st.recErr === "network" ? "محتاج إنترنت"
+              : (st.recErr === "not-allowed" || st.recErr === "service-not-allowed") ? "المايك أو التحويل مش مسموح في المتصفح"
+              : st.recErr === "audio-capture" ? "خدمة التحويل مش قادرة توصل للصوت"
+              : st.recErr);
+      if(st.gotAudio){
+        setStatus("التسجيل اتحفظ (" + fmt(Date.now()-st.t0) + ")، بس التحويل وقف: " + why + ". تقدر تكتب النص بإيدك.", "err");
+      } else {
+        setStatus(why + ". مفيش صوت اتسجل، بس تقدر تكتب النص بإيدك أو ترفع ملف.", "err");
+      }
+    } else if(statusEl.className.indexOf("err") === -1){
+      setStatus("خلصت التسجيل (" + fmt(Date.now()-st.t0) + "). عدّل النص لو محتاج.", "ok");
+    }
+  }
+
+  recBtn.addEventListener("click", function(){
+    if(st.recording) stopRecording(); else startRecording();
+  });
+
+  // ================= رفع ملف =================
+  fileInput.addEventListener("change", function(){
+    var f = fileInput.files && fileInput.files[0];
+    if(!f) return;
+    if(st.audioUrl && !fileInfo.dataset.fromRec){ URL.revokeObjectURL(st.audioUrl); }
+    st.audioUrl = URL.createObjectURL(f);
+    fileInfo.dataset.fromRec = "";
+    fileInfo.hidden = false;
+    fileName.textContent = f.name;
+    fileMeta.textContent = "(" + Math.round(f.size/1024) + " كيلوبايت)";
+    player.src = st.audioUrl;
+
+    var dl = $("dlAudio");
+    if(dl) dl.remove();
+
+    fileHint.textContent = "الملف بيتشغّل هنا، لكن تفريغه أوتوماتيك محتاج سيرفر/API. شغّله وسجّل من المايك وهو شغال، أو اكتب النص بإيدك.";
+
+    player.onloadedmetadata = function(){
+      if(isFinite(player.duration) && player.duration > 0){
+        fileMeta.textContent = "(" + fmt(player.duration*1000) + ")";
+      }
+    };
+    player.load();
+    toast("الملف اتفتح: " + f.name);
+  });
+
+  // ================= أزرار النص =================
+  function stamp(){
+    var d = new Date();
+    var p = function(n){ return (n<10?"0":"")+n; };
+    return d.getFullYear() + "-" + p(d.getMonth()+1) + "-" + p(d.getDate()) + "-" + p(d.getHours()) + p(d.getMinutes());
+  }
+
+  copyBtn.addEventListener("click", function(){
+    var t = ta.value;
+    if(!t.trim()){ toast("مفيش نص تنسخه"); return; }
+    var done = function(ok){
+      if(ok){ toast("النص اتنسخ ✓"); }
+      else { toast("مش قادر أنسخ لوحده، النص محدد، اضغط Ctrl+C"); }
+    };
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(t).then(function(){ done(true); }, function(){ done(legacyCopy(t)); });
+    } else {
+      done(legacyCopy(t));
+    }
+  });
+
+  function legacyCopy(t){
+    var ok = false;
+    var tmp = document.createElement("textarea");
+    tmp.value = t;
+    tmp.setAttribute("readonly", "");
+    tmp.style.position = "fixed";
+    tmp.style.top = "-1000px";
+    tmp.style.opacity = "0";
+    document.body.appendChild(tmp);
+    try{
+      tmp.select();
+      tmp.setSelectionRange(0, t.length);
+      ok = document.execCommand("copy");
+    }catch(e){ ok = false; }
+    tmp.remove();
+    if(!ok){ ta.focus(); ta.select(); }
+    return ok;
+  }
+
+  dlBtn.addEventListener("click", function(){
+    var t = ta.value;
+    if(!t.trim()){ toast("مفيش نص يتنزّل، اكتب أو سجّل الأول"); return; }
+    var blob = new Blob(["\ufeff" + t], {type:"text/plain;charset=utf-8"});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "tafrig-" + stamp() + ".txt";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+    toast("اتنزّل ملف txt");
+  });
+
+  paraBtn.addEventListener("click", function(){
+    var t = ta.value;
+    if(!t.trim()){ toast("مفيش نص ترتّبه"); return; }
+    var before = t.length;
+    ta.value = splitParagraphs(t);
+    afterChange();
+    toast("اتقسم لفقرات (" + before + " حرف)");
+  });
+
+  clearBtn.addEventListener("click", function(){
+    if(!ta.value.trim()){ toast("النص فاضي أصلاً"); return; }
+    if(!st.clearArmed){
+      st.clearArmed = true;
+      clearBtn.textContent = "متأكد؟ امسح";
+      clearTimeout(st.clearTimer);
+      st.clearTimer = setTimeout(function(){
+        st.clearArmed = false;
+        clearBtn.textContent = "امسح";
+      }, 3000);
+      toast("اضغط تاني عشان تمسح");
+      return;
+    }
+    clearTimeout(st.clearTimer);
+    st.clearArmed = false;
+    clearBtn.textContent = "امسح";
+    ta.value = "";
+    afterChange();
+    saveNow(false);
+    toast("اتمسح");
+  });
+
+  ta.addEventListener("input", afterChange);
+
+  // إيقاف التحويل لما الصفحة تتقفل
+  window.addEventListener("pagehide", function(){ st.wantRec = false; });
+
+  loadSaved();
+  updateCounter();
+  if(!SR){
+    setStatus("المتصفح ده مش بيدعم تحويل الصوت لنص (Web Speech API). التسجيل والكتابة شغالين.", "err");
+  }
+})();
+</script>
+</body>
+</html>
