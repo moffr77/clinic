@@ -340,7 +340,7 @@ function seedDemo(){
     db.payments.push({id:id, patientId:pid, apptId:apptId||null, amount:amount, date:date, demo:true, createdAt:now});
   }
   ap('da1','dp1',t,'09:30','كشف',200,'done','متابعة ضغط — 130/85، كمّل نفس الدوا');
-  ap('da2','dp2',t,'10:00','كشف',200,'done','التهاب حلق حاد — روشتة ٥ أيام ومضاد حيوي');
+  ap('da2','dp2',t,'10:00','كشف',200,'done','التهاب حلق حاد — روشتة 5 أيام ومضاد حيوي');
   ap('da3','dp5',t,'11:00','متابعة',100,'in','سكر صايم 145 — تعديل الجرعة');
   ap('da4','dp4',t,'12:30','كشف',200,'waiting','');
   ap('da5','dp7',t,'17:00','كشف',200,'waiting','');
@@ -618,7 +618,7 @@ function submitPatient(form){
 
   if(!name) return showErr('form-patient-error','اكتب اسم المريض الأول.');
   if(name.length<2) return showErr('form-patient-error','الاسم قصير أوي، اكتب الاسم كامل.');
-  if(phoneRaw && digits.length<8) return showErr('form-patient-error','رقم التليفون مش مظبوط. اكتب أرقام بس (٨ أرقام على الأقل) أو سيب الخانة فاضية.');
+  if(phoneRaw && digits.length<8) return showErr('form-patient-error','رقم التليفون مش مظبوط. اكتب أرقام بس (8 أرقام على الأقل) أو سيب الخانة فاضية.');
   var age=null;
   if(ageRaw!==''){
     var ageDigits=ageRaw
@@ -902,7 +902,7 @@ function renderModal(){
       + '<div class="sub2">'+esc(pt?pt.name:'—')+(a?' · '+fmtShort(a.date)+' · '+fmtTime(a.time):'')+'</div>'
       + '<form id="form-diag" novalidate>'
       + '<label>التشخيص / ملاحظات الدكتور'
-      +   '<textarea id="diag-text" class="inp" rows="4" placeholder="مثال: التهاب حلق، روشتة ٥ أيام">'+esc(a?a.diagnosis:'')+'</textarea></label>'
+      +   '<textarea id="diag-text" class="inp" rows="4" placeholder="مثال: التهاب حلق، روشتة 5 أيام">'+esc(a?a.diagnosis:'')+'</textarea></label>'
       + '<div class="sheet-actions">'
       +   '<button type="button" class="btn" data-act="modal:close">إلغاء</button>'
       +   '<button type="submit" class="btn btn-brand">حفظ</button>'
