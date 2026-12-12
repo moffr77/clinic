@@ -274,7 +274,7 @@
   ];
   var TIMES = ["10:00","11:00","12:00","13:00","14:00","15:00","16:00","17:00","18:00","19:00","20:00","21:00"];
   var STORE_KEY = "bakery_preorder_v1";
-  var DEFAULTS = { shopName:"مخبز وحلويات النور", whatsapp:"201000000000", capacity:8 };
+  var DEFAULTS = { shopName:"مخبز وحلويات النور", whatsapp:"201029098053", capacity:8 };
   var DAY_NAMES = ["الأحد","الاتنين","التلات","الأربع","الخميس","الجمعة","السبت"];
   var MONTHS = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 
@@ -359,6 +359,10 @@
       }
     } catch(e){ storageOK = false; }
     if (!state.settings.capacity || state.settings.capacity < 1) state.settings.capacity = DEFAULTS.capacity;
+    if (waNumber(state.settings.whatsapp) === "20" + "1000000000") {
+      state.settings.whatsapp = DEFAULTS.whatsapp;
+      if (storageOK) save();
+    }
   }
   function save(){
     try {
@@ -618,6 +622,7 @@
 
   /* ---------------- rendering: success ---------------- */
   function showSuccess(order){
+    clearErrors();
     $("custForm").hidden = true;
     $("successView").hidden = false;
     $("bottomBar").hidden = true;
