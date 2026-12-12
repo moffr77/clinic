@@ -174,7 +174,7 @@
   function fmtClock(dt) {
     if (!dt) return '—';
     var h = dt.getHours(), m = dt.getMinutes(), suf = h < 12 ? 'ص' : 'م', h12 = h % 12 || 12;
-    return ar(h12 + ':' + p2(m)) + ' ' + suf;
+    return h12 + ':' + p2(m) + ' ' + suf;
   }
   function dayKey(d) { return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
 
@@ -216,17 +216,17 @@
     var m = Math.floor((24 * l) / 709);
     var d = l - Math.floor((709 * m) / 24);
     var y = 30 * n + j - 30;
-    return ar(d) + ' ' + HIJRI_MONTHS[Math.max(0, Math.min(11, m - 1))] + ' ' + ar(y) + ' هـ';
+    return d + ' ' + HIJRI_MONTHS[Math.max(0, Math.min(11, m - 1))] + ' ' + y + ' هـ';
   }
   function hijriStr(dt) {
     try {
-      return new Intl.DateTimeFormat('ar-EG-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric' }).format(dt);
+      return new Intl.DateTimeFormat('ar-EG-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' }).format(dt);
     } catch (e) { return tabularHijri(dt); }
   }
   function gregStr(dt) {
     try {
-      return new Intl.DateTimeFormat('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(dt);
-    } catch (e) { return ar(dt.getDate() + '/' + (dt.getMonth() + 1) + '/' + dt.getFullYear()); }
+      return new Intl.DateTimeFormat('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(dt);
+    } catch (e) { return dt.getDate() + '/' + (dt.getMonth() + 1) + '/' + dt.getFullYear(); }
   }
 
   /* ---------- مواقيت الصلاة ---------- */
@@ -269,7 +269,7 @@
     $('#hijriTop').textContent = hijriStr(now);
     $('#gregTop').textContent = gregStr(now);
     $('#locLabel').textContent = loc.label;
-    $('#methodNote').textContent = 'حساب فلكي على الجهاز · طريقة الهيئة المصرية العامة للمساحة: الفجر ١٩٫٥° والعشاء ١٧٫٥° · بتوقيت جهازك.';
+    $('#methodNote').textContent = 'حساب فلكي على الجهاز · طريقة الهيئة المصرية العامة للمساحة: الفجر 19.5° والعشاء 17.5° · بتوقيت جهازك.';
     $('#geoBtn').textContent = loc.def ? 'موقعي الحالي' : 'تحديث الموقع';
     tick();
   }
@@ -283,9 +283,9 @@
     var info = nextInfo(now);
     var ms = Math.max(0, info.at.getTime() - now.getTime());
     var h = Math.floor(ms / 3600000), m = Math.floor((ms % 3600000) / 60000), s = Math.floor((ms % 60000) / 1000);
-    $('#cdH').textContent = ar(String(h));
-    $('#cdM').textContent = ar(p2(m));
-    $('#cdS').textContent = ar(p2(s));
+    $('#cdH').textContent = String(h);
+    $('#cdM').textContent = p2(m);
+    $('#cdS').textContent = p2(s);
     $('#nextName').textContent = info.name;
     $('#heroPill').textContent = info.name + ' · ' + fmtClock(info.at) + (info.tomorrow ? ' · بكره' : '');
     $('#cdCap').textContent = (info.tomorrow ? 'باقي على فجر بكره' : 'باقي على ' + info.name);
@@ -366,7 +366,7 @@
       card.innerHTML =
         '<p class="dh-text">' + item.t + '</p>' +
         '<div class="dh-foot">' +
-        '<span class="dh-count" dir="ltr">' + ar(c) + ' / ' + ar(item.n) + '</span>' +
+        '<span class="dh-count" dir="ltr">' + c + ' / ' + item.n + '</span>' +
         '<div class="dh-bar"><i style="width:' + Math.round((c / item.n) * 100) + '%"></i></div>' +
         '<button class="dh-reset" type="button" aria-label="تصفير الذكر"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4.5 12a7.5 7.5 0 1 0 2.6-5.7"/><path d="M4 4.6V9h4.4"/></svg></button>' +
         '</div>';
@@ -394,8 +394,8 @@
       });
       wrap.appendChild(card);
     });
-    $('#adhDone').textContent = ar(done);
-    $('#adhTotal').textContent = ar(list.length);
+    $('#adhDone').textContent = done;
+    $('#adhTotal').textContent = list.length;
     Array.prototype.forEach.call(document.querySelectorAll('#seg button'), function (b) {
       b.classList.toggle('on', b.getAttribute('data-p') === period);
     });
@@ -417,9 +417,9 @@
       a.href = '#quran/' + s.n;
       a.style.textDecoration = 'none';
       a.style.color = 'inherit';
-      a.innerHTML = '<span class="snum">' + ar(s.n) + '</span>' +
+      a.innerHTML = '<span class="snum">' + s.n + '</span>' +
         '<span class="sname">' + s.name + '</span>' +
-        '<span class="smeta">' + ar(s.ayahs.length) + ' آية · ' + s.type + '</span>' +
+        '<span class="smeta">' + s.ayahs.length + ' آية · ' + s.type + '</span>' +
         '<svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg>';
       list.appendChild(a);
     });
@@ -443,12 +443,12 @@
     rd.innerHTML =
       '<div class="reader-head">' +
       '<a class="back" href="#quran" aria-label="رجوع"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></a>' +
-      '<div class="reader-title">' + s.name + '<small>' + ar(s.ayahs.length) + ' آية · ' + s.type + '</small></div>' +
+      '<div class="reader-title">' + s.name + '<small>' + s.ayahs.length + ' آية · ' + s.type + '</small></div>' +
       '<div class="fs"><button type="button" id="fsMinus" aria-label="تصغير الخط">أ-</button><button type="button" id="fsPlus" aria-label="تكبير الخط">أ+</button></div>' +
       '</div>' +
       (s.n === 1 ? '' : '<div class="basmala">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>') +
       '<div class="mushaf" id="mushaf" style="font-size:' + qfont + 'px">' + body + '</div>' +
-      '<p class="qfoot">حجم الخط: ' + ar(qfont) + '</p>';
+      '<p class="qfoot">حجم الخط: ' + qfont + '</p>';
     rd.querySelector('#fsMinus').addEventListener('click', function () { qfont = clampFont(qfont - 2); st('qfont', qfont); openSurah(n); });
     rd.querySelector('#fsPlus').addEventListener('click', function () { qfont = clampFont(qfont + 2); st('qfont', qfont); openSurah(n); });
     rd.querySelector('#fsMinus').disabled = qfont <= 18;
@@ -498,9 +498,9 @@
   function updateQibla() {
     bearing = P.qiblaBearing(loc.lat, loc.lon);
     var dist = P.distanceToKaaba(loc.lat, loc.lon);
-    $('#qDeg').textContent = ar(Math.round(bearing)) + '°';
-    $('#factDeg').textContent = ar(Math.round(bearing)) + '°';
-    $('#factDist').textContent = ar(Math.round(dist).toLocaleString('en-US').replace(/,/g, '،')) + ' كم';
+    $('#qDeg').textContent = Math.round(bearing) + '°';
+    $('#factDeg').textContent = Math.round(bearing) + '°';
+    $('#factDist').textContent = Math.round(dist).toLocaleString('en-US') + ' كم';
     var wrap = $('#kaabaWrap');
     wrap.style.transform = 'rotate(' + bearing.toFixed(1) + 'deg) translateY(-104px)';
     if (heading === null) {
@@ -522,11 +522,11 @@
     $('#kaabaMark').style.transform = 'rotate(' + (heading - bearing).toFixed(1) + 'deg)';
     var diff = Math.abs(((bearing - heading + 540) % 360) - 180);
     var aligned = diff < 6;
-    $('#qStatus').innerHTML = 'البوصلة شغّالة · اتجاه الجهاز <b>' + ar(Math.round(heading)) + '°</b>' +
+    $('#qStatus').innerHTML = 'البوصلة شغّالة · اتجاه الجهاز <b>' + Math.round(heading) + '°</b>' +
       (aligned ? '<br><b>أنت متجه للقبلة دلوقتي</b>' : '<br>لف التليفون لحد ما علامة الكعبة تقف عند السهم اللي فوق');
   }
   function noSensor() {
-    $('#qStatus').innerHTML = 'حسّاس البوصلة مش متاح في المتصفح ده.<br>القبلة على <b>' + ar(Math.round(bearing)) + '°</b> من الشمال — استخدم بوصلة الموبايل أو أي تطبيق زاوية، والزاوية اللي فوق دي مظبوطة على موقعك.';
+    $('#qStatus').innerHTML = 'حسّاس البوصلة مش متاح في المتصفح ده.<br>القبلة على <b>' + Math.round(bearing) + '°</b> من الشمال — استخدم بوصلة الموبايل أو أي تطبيق زاوية، والزاوية اللي فوق دي مظبوطة على موقعك.';
     $('#rose').style.transform = 'rotate(0deg)';
     $('#kaabaMark').style.transform = 'rotate(' + (-bearing).toFixed(1) + 'deg)';
   }
