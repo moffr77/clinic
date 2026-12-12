@@ -388,11 +388,11 @@ function waMessage(u, sel){
   var list = ms.slice(-4).map(mkLabel).join('، ');
   if(ms.length > 4) list = 'من ' + mkLabel(ms[0]) + ' لحد ' + mkLabel(ms[ms.length-1]);
   var who = String(u.tenant||'').trim();
-  var msg = 'السلام عليكم ' + who + ' 👋\n';
+  var msg = 'السلام عليكم ' + who + '،\n';
   msg += 'تذكير ودّي بخصوص إيجار ' + u.name + '.\n';
   msg += 'متأخر ' + ms.length + (ms.length === 1 ? ' شهر' : ' شهور') + ' (' + list + ')';
   msg += ' بإجمالي ' + money(amt) + '.\n';
-  msg += 'ياريت تحوّل المبلغ في أقرب وقت، ولو فيه أي ظرف قولّي ونظبطها. شكرًا ليك 🙏';
+  msg += 'ياريت تحوّل المبلغ في أقرب وقت، ولو فيه أي ظرف قولّي ونظبطها. شكرًا ليك.';
   return msg;
 }
 function waLink(u, sel){
@@ -498,7 +498,7 @@ function viewUnits(){
 function viewLate(){
   var rows = state.units.filter(function(u){ return lateMonths(u, ui.month).length > 0; })
     .sort(function(a,b){ return arrearsAmount(b, ui.month) - arrearsAmount(a, ui.month); });
-  if(!rows.length) return emptyState('تمام، مفيش متأخرات 🎉', 'كل الوحدات المؤجرة مدفوعة لحد ' + mkLabel(ui.month) + '.', '');
+  if(!rows.length) return emptyState('تمام، مفيش متأخرات', 'كل الوحدات المؤجرة مدفوعة لحد ' + mkLabel(ui.month) + '.', '');
   var total = arrearsTotal(ui.month);
   var h = '<div class="totalbar"><div class="tb-l">إجمالي المتأخرات · ' + rows.length + ' وحدة</div>' +
     '<div class="tb-v num" style="color:#b91c1c">' + money(total) + '</div></div><div class="list">';
@@ -527,7 +527,7 @@ function viewLate(){
 }
 function viewVacant(){
   var rows = state.units.filter(function(u){ return !isOccupied(u); });
-  if(!rows.length) return emptyState('كل الوحدات مؤجرة 👌', 'مفيش وحدات فاضية دلوقتي.', '');
+  if(!rows.length) return emptyState('كل الوحدات مؤجرة', 'مفيش وحدات فاضية دلوقتي.', '');
   var loss = rows.reduce(function(s,u){ var v = vacantMonths(u)||0; return s + v * num(u.rent); }, 0);
   var h = '<div class="totalbar"><div class="tb-l">وحدات فاضية · ' + rows.length + '</div>' +
     '<div class="tb-v num" style="color:#b45309">' + money(loss) + '</div></div><div class="list">';
