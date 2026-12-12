@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="ar-EG" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b3b3c">
+<title>مساعد صوتي مصري</title>
+<style>
+  :root{
+    --bg:#f2efe9; --card:#ffffff; --ink:#132022; --muted:#6b7a7c;
+    --teal:#0f766e; --teal-d:#0b5750; --line:#e2ded5; --warn:#8a5a00;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",Tahoma,"Noto Kufi Arabic",Arial,sans-serif;
+    font-size:15px; line-height:1.6;
+    display:flex; justify-content:center;
+  }
+  #app{
+    width:100%; max-width:360px; height:100dvh; min-height:100dvh;
+    display:flex; flex-direction:column; background:var(--bg); position:relative; overflow:hidden;
+  }
+  header{
+    background:linear-gradient(135deg,var(--teal-d),var(--teal));
+    color:#fff; padding:10px 14px 12px; display:flex; align-items:center; gap:10px;
+    box-shadow:0 2px 10px rgba(0,0,0,.12); z-index:3;
+  }
+  .avatar{
+    width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.18);
+    display:grid;place-items:center;font-size:17px;flex:0 0 auto;
+  }
+  header .who{flex:1;min-width:0}
+  header h1{margin:0;font-size:16px;font-weight:700;letter-spacing:.2px}
+  header p{margin:0;font-size:11.5px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hbtn{
+    background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:10px;
+    font:inherit;font-size:12px;padding:7px 10px;cursor:pointer;
+  }
+  .hbtn:active{background:rgba(255,255,255,.28)}
+  #banner{
+    margin:8px 12px 0;padding:8px 10px;border-radius:12px;font-size:12px;
+    background:#fff6e0;color:var(--warn);border:1px solid #f0dcae;
+  }
+  #banner.hidden{display:none}
+  #chat{
+    flex:1; overflow-y:auto; padding:12px 12px 6px; display:flex; flex-direction:column; gap:8px;
+    scroll-behavior:smooth;
+  }
+  .msg{max-width:86%;display:flex;flex-direction:column;gap:2px}
+  .msg .bubble{
+    padding:9px 12px;border-radius:16px;font-size:14.5px;white-space:pre-wrap;word-break:break-word;
+    box-shadow:0 1px 2px rgba(0,0,0,.06);
+  }
+  .msg .meta{font-size:10.5px;color:var(--muted);padding:0 6px}
+  .bot{align-self:flex-start}
+  .bot .bubble{background:var(--card);border:1px solid var(--line);border-start-start-radius:5px}
+  .user{align-self:flex-end;align-items:flex-end}
+  .user .bubble{background:var(--teal);color:#fff;border-start-end-radius:5px}
+  .user .meta{text-align:left}
+  .note{font-size:11px;color:var(--warn);padding:0 6px}
+  .typing .bubble{color:var(--muted);font-style:normal}
+  #chips{
+    display:flex;gap:6px;overflow-x:auto;padding:6px 12px 0;scrollbar-width:none;
+  }
+  #chips::-webkit-scrollbar{display:none}
+  .chip{
+    flex:0 0 auto;border:1px solid var(--line);background:#fff;color:var(--teal-d);
+    border-radius:999px;padding:6px 11px;font:inherit;font-size:12px;cursor:pointer;white-space:nowrap;
+  }
+  .chip:active{background:#e9f2f0}
+  footer{padding:6px 12px 12px;display:flex;flex-direction:column;align-items:center;gap:8px}
+  .micwrap{display:flex;flex-direction:column;align-items:center;gap:6px}
+  #micBtn{
+    width:84px;height:84px;border-radius:50%;border:0;cursor:pointer;
+    background:radial-gradient(circle at 35% 30%,#149e93,var(--teal-d));
+    color:#fff;display:grid;place-items:center;position:relative;
+    box-shadow:0 8px 20px rgba(15,118,110,.35);
+    transition:transform .12s ease;
+  }
+  #micBtn:active{transform:scale(.96)}
+  #micBtn svg{width:36px;height:36px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  #micBtn.listening{background:radial-gradient(circle at 35% 30%,#e0574f,#b3261e);box-shadow:0 8px 20px rgba(179,38,30,.35)}
+  #micBtn.listening::after{
+    content:"";position:absolute;inset:-8px;border-radius:50%;
+    border:2px solid rgba(179,38,30,.45);animation:pulse 1.3s ease-out infinite;
+  }
+  @keyframes pulse{0%{transform:scale(.92);opacity:.9}100%{transform:scale(1.18);opacity:0}}
+  #micHint{font-size:11.5px;color:var(--muted)}
+  #typeForm{display:flex;gap:6px;width:100%}
+  #typeInput{
+    flex:1;border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;
+    font:inherit;font-size:13.5px;color:var(--ink);min-width:0;
+  }
+  #typeInput:focus{outline:2px solid #b7dbd7;outline-offset:1px}
+  #typeForm button{
+    border:0;background:var(--teal);color:#fff;border-radius:12px;padding:0 14px;font:inherit;font-size:13px;cursor:pointer;
+  }
+  #sheet{
+    position:absolute;inset:0;background:rgba(19,32,34,.45);
+    display:flex;align-items:flex-end;z-index:9;
+  }
+  #sheet.hidden{display:none}
+  .sheetCard{
+    background:var(--bg);width:100%;max-height:78%;border-radius:18px 18px 0 0;
+    display:flex;flex-direction:column;animation:up .18s ease-out;
+  }
+  @keyframes up{from{transform:translateY(18px);opacity:.6}to{transform:none;opacity:1}}
+  .sheetHead{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line)}
+  .sheetHead h2{margin:0;font-size:15px}
+  #sheetClose{border:0;background:#e6e1d8;border-radius:9px;width:30px;height:30px;font-size:17px;line-height:1;cursor:pointer;color:var(--ink)}
+  #sheetBody{padding:12px 14px 20px;overflow-y:auto;font-size:13.5px}
+  .row{background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin-bottom:7px;display:flex;justify-content:space-between;gap:10px}
+  .row b{font-weight:700}
+  .row small{color:var(--muted);font-size:11px;display:block}
+  .empty{color:var(--muted);font-size:13px;text-align:center;padding:14px 0}
+  .sum{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:9px}
+  .sum .big{font-size:24px;font-weight:800;color:var(--teal-d);letter-spacing:.3px}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="avatar" aria-hidden="true">🎙️</div>
+    <div class="who">
+      <h1>مساعد</h1>
+      <p id="statusline">دوس على المايك واتكلم</p>
+    </div>
+    <button class="hbtn" id="muteBtn" type="button" aria-pressed="false">🔊 الصوت</button>
+    <button class="hbtn" id="clearBtn" type="button">مسح</button>
+  </header>
+
+  <div id="banner" class="hidden"></div>
+
+  <main id="chat" aria-live="polite"></main>
+
+  <div id="chips"></div>
+
+  <footer>
+    <form id="typeForm" autocomplete="off">
+      <input id="typeInput" type="text" inputmode="text" placeholder="أو اكتب الأمر هنا…" aria-label="اكتب الأمر">
+      <button type="submit">إرسال</button>
+    </form>
+    <div class="micwrap">
+      <button id="micBtn" type="button" aria-label="اضغط واتكلم">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="9" y="3" width="6" height="11" rx="3"></rect>
+          <path d="M5 11a7 7 0 0 0 14 0"></path>
+          <path d="M12 18v3"></path>
+        </svg>
+      </button>
+      <div id="micHint">دوس واتكلم</div>
+    </div>
+  </footer>
+
+  <div id="sheet" class="hidden" role="dialog" aria-modal="true">
+    <div class="sheetCard">
+      <div class="sheetHead"><h2 id="sheetTitle">—</h2><button id="sheetClose" type="button" aria-label="إغلاق">✕</button></div>
+      <div id="sheetBody"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ============ أدوات مساعدة ============ */
+  var $ = function(s){ return document.querySelector(s); };
+  var AR_DIGITS = {'0':'٠','1':'١','2':'٢','3':'٣','4':'٤','5':'٥','6':'٦','7':'٧','8':'٨','9':'٩'};
+  /* أرقام لاتينية في الواجهة: الأرقام العربية-الهندية (٥ مقابل ٠) بتتلخبط في خطوط كتير على الموبايل */
+  function toAr(n){ return String(n); }
+  function localISO(d){ d = d || new Date(); var t = new Date(d.getTime() - d.getTimezoneOffset()*60000); return t.toISOString().slice(0,10); }
+  function nowHM(){
+    var d = new Date(), h = d.getHours(), m = d.getMinutes();
+    var h12 = h % 12; if(h12 === 0) h12 = 12;
+    var per = h < 12 ? 'الصبح' : (h < 17 ? 'بعد الضهر' : 'بالليل');
+    return { txt: toAr(h12) + ':' + toAr(m < 10 ? '0'+m : m) + ' ' + per, h:h, m:m, h12:h12, per:per };
+  }
+
+  /* ============ التخزين ============ */
+  var KEY = 'mas3ed_v1';
+  var db;
+  function seed(){
+    return {
+      invoices: [],
+      attendance: [],
+      tasks: [
+        { t:'اجتماع مع العميل', offset:1, time:'10:00 ص' },
+        { t:'مراجعة فواتير الشهر', offset:1, time:'2:00 م' },
+        { t:'مكالمة مع المورد', offset:1, time:'5:30 م' },
+        { t:'متابعة الطلبات', offset:0, time:'12:00 م' }
+      ]
+    };
+  }
+  function load(){
+    try{
+      var raw = localStorage.getItem(KEY);
+      if(raw){
+        var o = JSON.parse(raw);
+        if(o && Array.isArray(o.invoices) && Array.isArray(o.attendance) && Array.isArray(o.tasks)) return o;
+      }
+    }catch(e){}
+    var s = seed();
+    try{ localStorage.setItem(KEY, JSON.stringify(s)); }catch(e){}
+    return s;
+  }
+  function save(){
+    try{ localStorage.setItem(KEY, JSON.stringify(db)); }catch(e){}
+  }
+  db = load();
+
+  /* ============ تطبيع النص العربي ============ */
+  function norm(s){
+    return String(s || '')
+      .toLowerCase()
+      .replace(/[\u064B-\u0652\u0640\u0670]/g,'')          // تشكيل وتطويل
+      .replace(/[٠-٩]/g, function(d){ return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); })
+      .replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/ة/g,'ه')
+      .replace(/[^\w\u0600-\u06FF\s]/g,' ')
+      .replace(/\s+/g,' ')
+      .trim();
+  }
+
+  var NUM_WORDS = {
+    'واحد':1,'واحده':1,'اتنين':2,'اثنين':2,'تلاته':3,'ثلاثه':3,'اربعه':4,'خمسه':5,'سته':6,
+    'سبعه':7,'تمانيه':8,'تمنيه':8,'تسعه':9,'عشره':10,'حداشر':11,'اتناشر':12,'خمستاشر':15,
+    'عشرين':20,'تلاتين':30,'اربعين':40,'خمسين':50,'ستين':60,'سبعين':70,'تمانين':80,'تسعين':90,
+    'ميه':100,'مايه':100,'متين':200,'ميتين':200,'تلاتميه':300,'ربعميه':400,'خمسميه':500,'ستميه':600,
+    'الفين':2000,
+    'سبعميه':700,'تمنميه':800,'تسعميه':900,'الف':1000,'الاف':1000
+  };
+  function numOf(w){
+    if(NUM_WORDS.hasOwnProperty(w)) return NUM_WORDS[w];
+    var cands = [];
+    var stripped = w.replace(/^[وبلف]+/, '');
+    if(stripped !== w) cands.push(stripped);
+    var noAl = stripped.replace(/^ال/, '');
+    if(noAl !== stripped) cands.push(noAl);
+    for(var i=0;i<cands.length;i++){ if(NUM_WORDS.hasOwnProperty(cands[i])) return NUM_WORDS[cands[i]]; }
+    return null;
+  }
+  function amountFrom(t){
+    var m = t.match(/\d{1,6}/);
+    if(m) return parseInt(m[0],10);
+    var toks = t.split(' '), total = 0, cur = 0, found = false;
+    for(var i=0;i<toks.length;i++){
+      var v = numOf(toks[i]);
+      if(v !== null){
+        found = true;
+        if(v === 1000 || v === 2000){ cur = (cur || 1) * v; total += cur; cur = 0; }
+        else { cur += v; }
+      }
+    }
+    total += cur;
+    return found ? total : null;
+  }
+  /* هل الجملة دي مجرد مبلغ؟ (عشان مانبلعش أوامر تانية واحنا مستنيين المبلغ) */
+  function isAmountUtterance(t){
+    if(amountFrom(t) === null) return false;
+    var toks = t.split(' ');
+    var nums = 0;
+    for(var i=0;i<toks.length;i++){
+      if(/^\d+$/.test(toks[i]) || numOf(toks[i]) !== null) nums++;
+    }
+    return toks.length <= 4 && nums >= toks.length - 1;
+  }
+
+  /* ============ شاشة المحادثة ============ */
+  var chat = $('#chat');
+  function scrollDown(){ chat.scrollTop = chat.scrollHeight; }
+
+  function addMsg(who, text, note){
+    var wrap = document.createElement('div');
+    wrap.className = 'msg ' + (who === 'user' ? 'user' : 'bot');
+    var b = document.createElement('div');
+    b.className = 'bubble';
+    b.textContent = text;
+    wrap.appendChild(b);
+    if(note){
+      var n = document.createElement('div');
+      n.className = 'note';
+      n.textContent = note;
+      wrap.appendChild(n);
+    }
+    var meta = document.createElement('div');
+    meta.className = 'meta';
+    meta.textContent = (who === 'user' ? 'إنت · ' : 'مساعد · ') + toAr(nowHM().txt.replace(/\s(الصبح|بعد الضهر|بالليل)$/,''));
+    wrap.appendChild(meta);
+    chat.appendChild(wrap);
+    scrollDown();
+    return wrap;
+  }
+
+  /* ============ الكلام (TTS) ============ */
+  var voiceState = 'unknown';   // ok | none | unsupported
+  var muted = false;
+  var arVoice = null;
+
+  function pickVoice(){
+    if(!('speechSynthesis' in window)) return null;
+    var vs = window.speechSynthesis.getVoices() || [];
+    var ar = vs.filter(function(v){ return /^ar/i.test(v.lang || ''); });
+    if(!ar.length) return null;
+    var eg = ar.filter(function(v){ return /ar-EG/i.test(v.lang); });
+    return (eg[0] || ar[0]);
+  }
+  if('speechSynthesis' in window){
+    arVoice = pickVoice();
+    window.speechSynthesis.onvoiceschanged = function(){
+      arVoice = pickVoice();
+      if(arVoice && voiceState === 'none') voiceState = 'ok';
+    };
+  } else {
+    voiceState = 'unsupported';
+  }
+
+  function speak(text){
+    if(!('speechSynthesis' in window)){ voiceState = 'unsupported'; return false; }
+    if(muted) return false;
+    if(!arVoice) arVoice = pickVoice();
+    if(!arVoice){ voiceState = 'none'; return false; }
+    try{
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.voice = arVoice;
+      u.lang = arVoice.lang || 'ar-EG';
+      u.rate = 1; u.pitch = 1;
+      window.speechSynthesis.speak(u);
+      voiceState = 'ok';
+      return true;
+    }catch(e){ voiceState = 'none'; return false; }
+  }
+
+  var voiceNoticeShown = false;
+  function bot(text){
+    speak(text);
+    var note = '';
+    if(!voiceNoticeShown){
+      if(voiceState === 'none'){ note = 'مفيش صوت عربي متاح على الجهاز — الردود هتظهر مكتوبة بس.'; voiceNoticeShown = true; }
+      else if(voiceState === 'unsupported'){ note = 'المتصفح ده مش بيدعم النطق — الردود مكتوبة بس.'; voiceNoticeShown = true; }
+      else if(voiceState === 'ok' && muted){ note = 'الصوت مقفول — الرد مكتوب.'; voiceNoticeShown = true; }
+    }
+    addMsg('bot', text, note);
+    return text;
+  }
+
+  /* ============ التعرف على الصوت ============ */
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var rec = null, listening = false;
+
+  function secureOK(){ return window.isSecureContext !== false; }
+
+  function showBanner(msg){
+    var b = $('#banner');
+    b.textContent = msg;
+    b.classList.remove('hidden');
+  }
+
+  if(!secureOK()){
+    showBanner('الصفحة مفتوحة من ملف محلي، والميكروفون في كروم محتاج https أو localhost. الكتابة شغالة عادي.');
+  } else if(!SR){
+    showBanner('المتصفح ده مش بيدعم التعرف على الصوت. استخدم خانة الكتابة تحت.');
+  }
+
+  function setListening(on){
+    listening = on;
+    var b = $('#micBtn');
+    b.classList.toggle('listening', on);
+    $('#micHint').textContent = on ? 'سامعك… اتكلم' : 'دوس واتكلم';
+    $('#statusline').textContent = on ? 'بسمع…' : 'دوس على المايك واتكلم';
+  }
+
+  function startListening(){
+    if(!SR){ bot('المتصفح ده مش بيدعم التعرف على الصوت. اكتب الأمر في الخانة اللي تحت وأنا هنفذه.'); return; }
+    if(listening){ try{ rec.stop(); }catch(e){} return; }
+    if(!secureOK()){ bot('الميكروفون مش هيشتغل من ملف محلي. افتح الصفحة على https، أو اكتب الأمر هنا.'); return; }
+    try{
+      rec = new SR();
+      rec.lang = 'ar-EG';
+      rec.interimResults = true;
+      rec.continuous = false;
+      rec.maxAlternatives = 1;
+      var finalText = '';
+      rec.onstart = function(){ setListening(true); };
+      rec.onresult = function(ev){
+        var interim = '';
+        for(var i = ev.resultIndex; i < ev.results.length; i++){
+          var r = ev.results[i];
+          if(r.isFinal) finalText += r[0].transcript;
+          else interim += r[0].transcript;
+        }
+        $('#statusline').textContent = (finalText || interim || 'بسمع…').slice(0,42);
+      };
+      rec.onerror = function(ev){
+        setListening(false);
+        if(ev.error === 'not-allowed' || ev.error === 'service-not-allowed'){
+          bot('مش مسموح للميكروفون. افتح الإعدادات واسمح للموقع بالميكروفون، أو اكتب الأمر.');
+        } else if(ev.error === 'no-speech'){
+          bot('مسمعتش حاجة. دوس على المايك تاني.');
+        } else if(ev.error === 'network'){
+          bot('التعرف على الصوت محتاج نت في كروم. لو مفيش نت اكتب الأمر هنا.');
+        } else {
+          bot('حصلت مشكلة في المايك (' + ev.error + '). جرّب تاني أو اكتب الأمر.');
+        }
+      };
+      rec.onend = function(){
+        setListening(false);
+        var t = (finalText || '').trim();
+        if(t) handleText(t, 'voice');
+        else $('#statusline').textContent = 'دوس على المايك واتكلم';
+      };
+      rec.start();
+    }catch(e){
+      setListening(false);
+      bot('مش قادر أشغل المايك. جرّب تاني أو اكتب الأمر.');
+    }
+  }
+
+  /* ============ البيانات ============ */
+  function todayInvoices(){ var d = localISO(); return db.invoices.filter(function(x){ return x.date === d; }); }
+  function todayTotal(){ return todayInvoices().reduce(function(s,x){ return s + x.amount; }, 0); }
+  function tomorrowTasks(){ return db.tasks.filter(function(x){ return x.offset === 1; }); }
+  function todayTasks(){ return db.tasks.filter(function(x){ return x.offset === 0; }); }
+
+  /* ============ الشاشات ============ */
+  function openSheet(title, html){
+    $('#sheetTitle').textContent = title;
+    $('#sheetBody').innerHTML = html;
+    $('#sheet').classList.remove('hidden');
+  }
+  function closeSheet(){ $('#sheet').classList.add('hidden'); }
+
+  function screenInvoices(){
+    var inv = todayInvoices();
+    var h = '<div class="sum"><div>إجمالي النهاردة</div><div class="big">' + toAr(todayTotal()) + ' جنيه</div><div><small>' + (inv.length === 1 ? 'فاتورة واحدة' : toAr(inv.length) + ' فواتير') + ' النهاردة</small></div></div>';
+    if(!inv.length) h += '<div class="empty">مفيش فواتير مسجلة النهاردة.</div>';
+    else inv.slice().reverse().forEach(function(x){
+      h += '<div class="row"><span>فاتورة رقم ' + toAr(String(x.id).slice(-4)) + '<small>' + x.time + '</small></span><b>' + toAr(x.amount) + ' ج</b></div>';
+    });
+    openSheet('الفواتير', h);
+  }
+  function screenAttendance(){
+    var h = '';
+    var rec = db.attendance.filter(function(a){ return a.date === localISO(); })[0];
+    h += '<div class="sum"><div>حضور النهاردة</div><div class="big">' + (rec ? rec.time : 'مسجلش') + '</div><div><small>' + (rec ? 'اتسجل النهاردة' : 'لسه مسجلتش') + '</small></div></div>';
+    var last = db.attendance.slice(-5).reverse();
+    if(!last.length) h += '<div class="empty">مفيش سجل حضور.</div>';
+    else last.forEach(function(a){ h += '<div class="row"><span>' + a.date + '</span><b>' + a.time + '</b></div>'; });
+    openSheet('الحضور', h);
+  }
+  function screenAgenda(){
+    var h = '<div class="sum"><div>بكرة</div><div><small>' + toAr(tomorrowTasks().length) + ' مواعيد</small></div></div>';
+    if(!tomorrowTasks().length) h += '<div class="empty">مفيش حاجة بكرة.</div>';
+    else tomorrowTasks().forEach(function(t){ h += '<div class="row"><span>' + t.t + '</span><b>' + t.time + '</b></div>'; });
+    h += '<div class="sum" style="margin-top:10px"><div>النهاردة</div></div>';
+    if(!todayTasks().length) h += '<div class="empty">مفيش حاجة النهاردة.</div>';
+    else todayTasks().forEach(function(t){ h += '<div class="row"><span>' + t.t + '</span><b>' + t.time + '</b></div>'; });
+    openSheet('الأجندة', h);
+  }
+  function screenSummary(){
+    var rec = db.attendance.filter(function(a){ return a.date === localISO(); })[0];
+    var h = '<div class="sum"><div>إجمالي فواتير النهاردة</div><div class="big">' + toAr(todayTotal()) + ' جنيه</div></div>';
+    h += '<div class="sum"><div>الحضور</div><div class="big">' + (rec ? rec.time : '—') + '</div></div>';
+    h += '<div class="sum"><div>مواعيد بكرة</div><div class="big">' + toAr(tomorrowTasks().length) + '</div></div>';
+    openSheet('ملخص اليوم', h);
+  }
+
+  var SCREENS = [
+    { keys:['فواتير','الفواتير','فاتورتي','فاتوره'], name:'الفواتير', open:screenInvoices },
+    { keys:['حضور','الحضور','سجل الحضور','انصراف'], name:'الحضور', open:screenAttendance },
+    { keys:['اجنده','الاجنده','مواعيد','مهام','التقويم','المواعيد'], name:'الأجندة', open:screenAgenda },
+    { keys:['تقارير','احصائيات','ملخص','الملخص'], name:'ملخص اليوم', open:screenSummary }
+  ];
+  function findScreen(target){
+    for(var i=0;i<SCREENS.length;i++){
+      if(SCREENS[i].keys.indexOf(target) !== -1) return SCREENS[i];
+    }
+    return null;
+  }
+
+  /* ============ تنفيذ الأوامر ============ */
+  var pending = null;
+  var openFail = null;
+
+  function newInvoice(amount){
+    var hm = nowHM();
+    var inv = { id: Date.now(), amount: amount, date: localISO(), time: hm.txt, ts: Date.now() };
+    db.invoices.push(inv);
+    save();
+    var n = todayInvoices().length;
+    return 'تمام، سجلت فاتورة بـ ' + toAr(amount) + ' جنيه. إجمالي النهاردة بقى ' + toAr(todayTotal()) + ' جنيه من ' + toAr(n) + (n === 1 ? ' فاتورة' : ' فواتير') + '.';
+  }
+
+  function markAttendance(){
+    var d = localISO();
+    var rec = db.attendance.filter(function(a){ return a.date === d; })[0];
+    if(rec) return 'إنت مسجل حضور النهاردة الساعة ' + rec.time + ' خلاص.';
+    var hm = nowHM();
+    db.attendance.push({ date:d, time:hm.txt });
+    save();
+    return 'سجلت حضورك الساعة ' + hm.txt + '.';
+  }
+
+  function tomorrowReply(){
+    var ts = tomorrowTasks();
+    if(!ts.length) return 'مفيش حاجة عندك بكرة.';
+    var parts = ts.map(function(t){ return t.t + ' الساعة ' + t.time; });
+    return 'بكرة عندك ' + toAr(ts.length) + (ts.length === 1 ? ' حاجة: ' : ' حاجات: ') + parts.join('، و') + '.';
+  }
+
+  function helpReply(){
+    return 'أقدر أفهم: «كام الساعة»، «فاتورة جديدة»، «إجمالي النهاردة»، «حضور»، «إيه اللي عندي بكرة»، و«افتح الفواتير» أو «افتح الأجندة» أو «افتح الحضور» أو «افتح التقارير».';
+  }
+
+  function handleText(raw, source){
+    var shown = String(raw || '').trim();
+    if(!shown) return '';
+    addMsg('user', shown);
+    var t = norm(shown);
+    openFail = null;
+    if(!t){ return bot('مسمعتش كلام واضح. جرّب تاني.'); }
+
+    /* انتظار مبلغ فاتورة */
+    if(pending === 'invoice_amount'){
+      if(/الغاء|بلاش|سيبك|كنسل/.test(t)){ pending = null; return bot('خلاص، لغيت الفاتورة.'); }
+      if(isAmountUtterance(t)){ pending = null; return bot(newInvoice(amountFrom(t))); }
+      pending = null;   /* مش مبلغ؟ نكمل عادي ونفهم الأمر */
+    }
+
+    /* الوقت */
+    if(/(كام الساعه|الساعه كام|الوقت كام|كام الوقت|الساعه دلوقتي|الساعه عندك)/.test(t)){
+      var hm = nowHM();
+      return bot('الساعة دلوقتي ' + hm.txt + '.');
+    }
+
+    /* افتح ... */
+    var mOpen = t.match(/^(افتح|افتحلي|شغل|وريني|روح ل|ادخل)\s+(.+)$/);
+    if(mOpen){
+      var target = mOpen[2].replace(/^(ال)/,'').trim();
+      var scr = findScreen(target) || findScreen('ال' + target) || findScreen(mOpen[2].trim());
+      if(scr){ scr.open(); return bot('فتحتلك ' + scr.name + '.'); }
+      openFail = mOpen[2];
+    }
+
+    /* إجمالي */
+    if(/(اجمالي|مجموع|توتال|مجموعي)/.test(t)){
+      var inv = todayInvoices();
+      if(!inv.length) return bot('مفيش فواتير النهاردة، فالإجمالي صفر.');
+      return bot('إجمالي النهاردة ' + toAr(todayTotal()) + ' جنيه، من ' + toAr(inv.length) + (inv.length === 1 ? ' فاتورة.' : ' فواتير.'));
+    }
+
+    /* فاتورة جديدة */
+    if(/(فاتوره|فاتور)/.test(t)){
+      var a = amountFrom(t);
+      if(/(جديد|جديده|ضيف|زود|اعمل|سجل)/.test(t) || a !== null){
+        if(a === null){
+          pending = 'invoice_amount';
+          return bot('تمام، فاتورة جديدة. بكام؟');
+        }
+        return bot(newInvoice(a));
+      }
+    }
+
+    /* حضور */
+    if(/(حضور|حضرت|بصم|انصراف)/.test(t)){
+      return bot(markAttendance());
+    }
+
+    /* بكرة */
+    if(/(بكره|غدا|غدوه)/.test(t)){
+      return bot(tomorrowReply());
+    }
+
+    /* مسح المحادثة */
+    if(/(امسح|مسح)/.test(t) && /(شات|محادثه|كلام)/.test(t)){
+      chat.innerHTML = '';
+      return bot('مسحت المحادثة. نبدأ من جديد.');
+    }
+
+    /* مساعدة */
+    if(/(مساعده|ساعدني|بتعرف|الاوامر|تعمل ايه|تقدر تعمل)/.test(t)){
+      return bot(helpReply());
+    }
+
+    /* تحيات */
+    if(/^(ازيك|اهلا|هاي|سلام|صباح الخير|مساء الخير|هاي)/.test(t)){
+      return bot('أهلاً! أنا مساعدك. اسألني عن الساعة، أو الفواتير، أو الحضور، أو مواعيد بكرة.');
+    }
+    if(/(شكرا|متشكر|تسلم)/.test(t)){
+      return bot('العفو. تحت أمرك.');
+    }
+
+    /* إلغاء ومفيش حاجة معلقة */
+    if(/^(الغاء|بلاش|كنسل|سيبك)$/.test(t)){
+      return bot('مفيش حاجة معلقة عشان ألغيها.');
+    }
+
+    /* مش مفهوم */
+    if(openFail){
+      return bot('مش عارف أفتح «' + openFail + '». أقدر أفتح: الفواتير، الحضور، الأجندة، أو ملخص اليوم.');
+    }
+    return bot('مش فاهم «' + shown + '». جرّب: «كام الساعة»، «فاتورة جديدة»، «إجمالي النهاردة»، «حضور»، «إيه اللي عندي بكرة»، أو «افتح الفواتير».');
+  }
+
+  /* ============ الواجهة ============ */
+  var CHIPS = ['كام الساعة','فاتورة جديدة','إجمالي النهاردة','حضور','إيه اللي عندي بكرة','افتح الفواتير'];
+  var chipsEl = $('#chips');
+  CHIPS.forEach(function(c){
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip'; b.textContent = c;
+    b.addEventListener('click', function(){ handleText(c, 'chip'); });
+    chipsEl.appendChild(b);
+  });
+
+  $('#micBtn').addEventListener('click', startListening);
+  $('#clearBtn').addEventListener('click', function(){
+    chat.innerHTML = ''; pending = null;
+    bot('ابتدينا من الأول. دوس على المايك واتكلم.');
+  });
+  $('#muteBtn').addEventListener('click', function(){
+    muted = !muted;
+    this.textContent = muted ? '🔇 مقفول' : '🔊 الصوت';
+    this.setAttribute('aria-pressed', muted ? 'true' : 'false');
+    if(muted && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+  });
+  $('#sheetClose').addEventListener('click', closeSheet);
+  $('#sheet').addEventListener('click', function(e){ if(e.target === this) closeSheet(); });
+
+  $('#typeForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var inp = $('#typeInput');
+    var v = inp.value.trim();
+    if(!v) return;
+    inp.value = '';
+    handleText(v, 'type');
+  });
+
+  /* رسالة ترحيب */
+  addMsg('bot', 'أهلاً يا محمد. أنا مساعدك الصوتي. دوس على المايك وقولي عايز إيه: الساعة، فاتورة، إجمالي، حضور، أو مواعيد بكرة. ولو المايك مش شغال، اكتب الأمر في الخانة اللي تحت.');
+
+  /* هوك للاختبار الآلي */
+  window.__mas3ed = {
+    send: handleText,
+    state: function(){ return JSON.parse(JSON.stringify(db)); },
+    tts: function(){ return { supported: ('speechSynthesis' in window), voice: arVoice ? arVoice.name + ' / ' + arVoice.lang : null, state: voiceState, muted: muted }; },
+    sr: function(){ return { supported: !!SR, secure: secureOK() }; },
+    reset: function(){ try{ localStorage.removeItem(KEY); }catch(e){} db = load(); chat.innerHTML = ''; pending = null; }
+  };
+})();
+</script>
+</body>
+</html>
