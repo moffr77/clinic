@@ -115,7 +115,7 @@ textarea:focus{outline:2px solid #99f6e4;border-color:#14b8a6}
   <section class="card">
     <div class="label-row">
       <span id="in-label">النص بالعامية</span>
-      <span class="count" id="in-count">٠ حرف</span>
+      <span class="count" id="in-count">0 حرف</span>
     </div>
     <textarea id="input" rows="6" placeholder="اكتب أو الزق النص هنا…"></textarea>
     <div class="row">
@@ -382,7 +382,7 @@ textarea:focus{outline:2px solid #99f6e4;border-color:#14b8a6}
 
 </script>
 <script>
-/* قاموس عامية → فصحى — دفعة ١: ضمائر وأدوات واستفهام */
+/* قاموس عامية → فصحى — دفعة 1: ضمائر وأدوات واستفهام */
 (function(){
   var T = window.Translator;
   var a = function(k,v){ T.add('c2f',k,v); };
@@ -434,7 +434,7 @@ textarea:focus{outline:2px solid #99f6e4;border-color:#14b8a6}
 
 </script>
 <script>
-/* قاموس عامية → فصحى — دفعة ٢: وقت وأزمنة */
+/* قاموس عامية → فصحى — دفعة 2: وقت وأزمنة */
 (function(){
   var T = window.Translator;
   var a = function(k,v){ T.add('c2f',k,v); };
@@ -467,7 +467,7 @@ textarea:focus{outline:2px solid #99f6e4;border-color:#14b8a6}
 
 </script>
 <script>
-/* قاموس عامية → فصحى — دفعة ٣: أسماء شائعة */
+/* قاموس عامية → فصحى — دفعة 3: أسماء شائعة */
 (function(){
   var T = window.Translator;
   var a = function(k,v){ T.add('c2f',k,v); };
@@ -505,7 +505,7 @@ textarea:focus{outline:2px solid #99f6e4;border-color:#14b8a6}
 
 </script>
 <script>
-/* قاموس عامية → فصحى — دفعة ٤: أفعال (روح، أكل، شرب، قول، عمل، شوف، عرف، خد، جاب) */
+/* قاموس عامية → فصحى — دفعة 4: أفعال (روح، أكل، شرب، قول، عمل، شوف، عرف، خد، جاب) */
 (function(){
   var T = window.Translator;
   var a = function(k,v){ T.add('c2f',k,v); };
@@ -566,7 +566,7 @@ textarea:focus{outline:2px solid #99f6e4;border-color:#14b8a6}
 
 </script>
 <script>
-/* قاموس عامية → فصحى — دفعة ٥: أفعال (حركة، دراسة، تواصل، مشاعر) */
+/* قاموس عامية → فصحى — دفعة 5: أفعال (حركة، دراسة، تواصل، مشاعر) */
 (function(){
   var T = window.Translator;
   var a = function(k,v){ T.add('c2f',k,v); };
@@ -632,7 +632,7 @@ textarea:focus{outline:2px solid #99f6e4;border-color:#14b8a6}
 
 </script>
 <script>
-/* قاموس عامية → فصحى — دفعة ٦: نفي وصفات وعبارات جاهزة */
+/* قاموس عامية → فصحى — دفعة 6: نفي وصفات وعبارات جاهزة */
 (function(){
   var T = window.Translator;
   var a = function(k,v){ T.add('c2f',k,v); };
@@ -769,7 +769,7 @@ textarea:focus{outline:2px solid #99f6e4;border-color:#14b8a6}
 
 </script>
 <script>
-/* قاموس فصحى → عامية — دفعة ١: أدوات وضمائر وظروف */
+/* قاموس فصحى → عامية — دفعة 1: أدوات وضمائر وظروف */
 (function(){
   var T = window.Translator;
   var a = function(k,v){ T.add('f2c',k,v); };
@@ -803,7 +803,7 @@ textarea:focus{outline:2px solid #99f6e4;border-color:#14b8a6}
 
 </script>
 <script>
-/* قاموس فصحى → عامية — دفعة ٢: أفعال */
+/* قاموس فصحى → عامية — دفعة 2: أفعال */
 (function(){
   var T = window.Translator;
   var a = function(k,v){ T.add('f2c',k,v); };
@@ -846,7 +846,7 @@ textarea:focus{outline:2px solid #99f6e4;border-color:#14b8a6}
 
 </script>
 <script>
-/* قاموس فصحى → عامية — دفعة ٣: أسماء وصفات وعبارات */
+/* قاموس فصحى → عامية — دفعة 3: أسماء وصفات وعبارات */
 (function(){
   var T = window.Translator;
   var a = function(k,v){ T.add('f2c',k,v); };
@@ -940,9 +940,8 @@ textarea:focus{outline:2px solid #99f6e4;border-color:#14b8a6}
   var $ = function (id) { return document.getElementById(id); };
   var state = { dir: 'c2f' };
 
-  /* أرقام عربية-هندية + جمع عربي: ١ مفرد، ٢ مثنى، ٣-١٠ جمع، ١١+ مفرد */
-  var AR_D = '٠١٢٣٤٥٦٧٨٩';
-  function ar(v) { return String(v).replace(/[0-9]/g, function (d) { return AR_D[+d]; }); }
+  /* كل الأرقام المعروضة لاتينية: 5 العربية بتتقري صفر على الموبايل */
+  function ar(v) { return String(v); }
   function charsPhrase(n) { return n === 1 ? 'حرف واحد' : n === 2 ? 'حرفين' : ar(n) + ' ' + (n <= 10 ? 'أحرف' : 'حرف'); }
   function statPhrase(changed, total) {
     if (total === 0) return 'مفيش كلمات';
