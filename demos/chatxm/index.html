@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050506">
+<meta name="description" content="CHAT XM - chat interface in the browser. Demo replies by default; add your own OpenAI-compatible key to chat for real.">
+<title>CHAT XM</title>
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+
+  <header class="chat-header">
+    <button class="btn ibtn" id="btn-menu" aria-label="القائمة" title="القائمة">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+    </button>
+    <div class="brand">
+      <img class="brand-mark" src="logo.png" alt="">
+      <div style="min-width:0">
+        <div class="brand-name">CHAT <i>XM</i></div>
+        <div class="brand-tag" id="brand-tag">نسخة المتصفح</div>
+      </div>
+    </div>
+    <button class="btn ibtn" id="btn-new" aria-label="محادثة جديدة" title="محادثة جديدة">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 11.2c0-3.7 3.4-6.7 7.5-6.7s7.5 3 7.5 6.7-3.4 6.7-7.5 6.7c-.9 0-1.7-.1-2.5-.4l-3.6 1.3.9-2.9c-1.5-1.2-2.3-2.8-2.3-4.7z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 9.4v3.6M10.2 11.2h3.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </header>
+
+  <div class="demo-bar" id="demo-bar">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l8.5 15h-17L12 4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 10v4M12 16.6v.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+    <div style="flex:1 1 auto;min-width:0"><b id="demo-title">وضع تجريبي</b> <span id="demo-text">الردود جاهزة محليًا في الصفحة، مش ذكاء اصطناعي حقيقي.</span></div>
+    <button id="demo-cta">مفتاحك</button>
+  </div>
+
+  <div class="chat-empty" id="chat-empty">
+    <img class="ce-mark" src="logo.png" alt="">
+    <div class="ce-t" id="ce-t">أهلاً! أنا CHAT XM</div>
+    <div class="ce-s" id="ce-s">اسألني أي حاجة من اللي تحت</div>
+    <div class="ce-chips" id="ce-chips">
+      <button class="ce-chip" data-demo="greet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 1 8 8H5l-1 1V12z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span>سلّم عليّ</span></button>
+      <button class="ce-chip" data-demo="math"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h6M8 4v6M13.5 15.5h6M13.5 18.5h6M16.5 6l4 4M20.5 6l-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>12 × 8 = ؟</span></button>
+      <button class="ce-chip" data-demo="tr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M8.5 4v2M6 6c0 4 3 6 6 7M11 6c0 4-3 6-6 7M14 19l3-8 3 8M15 16h4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>ترجم "book"</span></button>
+      <button class="ce-chip" data-demo="code"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 8l-4 4 4 4M15 8l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>كود بسيط</span></button>
+    </div>
+  </div>
+
+  <div class="msgs" id="msgs" role="log" aria-live="polite"></div>
+
+  <div class="composer-wrap">
+    <div class="preview" id="preview" hidden>
+      <img id="preview-img" alt="">
+      <div class="pinfo" id="preview-info"></div>
+      <button class="x" id="preview-x" aria-label="شيل">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
+    <div class="composer-actions">
+      <button class="btn abtn" id="btn-attach">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.5 11.5l-6.4 6.4a4 4 0 0 1-5.7-5.7l6.4-6.4a2.7 2.7 0 0 1 3.8 3.8l-6.3 6.3a1.4 1.4 0 0 1-2-2l5.9-5.9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span id="lbl-attach">مرفق</span>
+      </button>
+      <button class="btn abtn" id="btn-img">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="9" cy="9.5" r="1.6" fill="currentColor"/><path d="M4.5 17l4.6-4.3 3.2 2.8 2.6-2.2 4.6 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+        <span id="lbl-img">صورة</span>
+      </button>
+      <button class="btn abtn" id="btn-mic">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3.2 3.2 0 0 0 3.2-3.2V6.4a3.2 3.2 0 0 0-6.4 0v5.4A3.2 3.2 0 0 0 12 15m5.4-3.2a5.4 5.4 0 0 1-10.8 0M12 18.2V21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <span id="lbl-mic">صوت</span>
+      </button>
+    </div>
+
+    <div class="composer">
+      <textarea id="input" rows="1" placeholder="اكتب رسالتك…" aria-label="اكتب رسالتك"></textarea>
+      <button class="pill-main dim" id="btn-send" aria-label="إرسال">
+        <svg class="ic-send" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <svg class="ic-stop" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2.4" fill="currentColor"/></svg>
+        <span class="lbl" id="send-lbl">إرسال</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="copy-mask" id="copy-mask" hidden>
+    <div class="copy-card">
+      <div class="copy-t" id="copy-t">النسخ التلقائي مش متاح في المتصفح ده. النص جاهز تحت، اعمله نسخ يدوي.</div>
+      <textarea id="copy-ta" readonly rows="6" dir="auto"></textarea>
+      <div class="btn-row">
+        <button class="btn" id="copy-close"><span id="copy-ok">تمام</span></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="sheet-mask" id="sheet">
+    <div class="sheet">
+      <div class="sheet-grab"></div>
+
+      <div class="sheet-view on" id="view-menu">
+        <div class="sheet-head"><span id="m-title">القائمة</span></div>
+        <div class="menu-list">
+          <button class="menu-item" id="mi-chats">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <span id="m-chats">المحادثات المحفوظة</span>
+            <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button class="menu-item" id="mi-settings">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 3.5v2.2M12 18.3v2.2M4.9 7.8l1.9 1.1M17.2 15.1l1.9 1.1M4.9 16.2l1.9-1.1M17.2 8.9l1.9-1.1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            <span id="m-settings">الإعدادات ومفتاح API</span>
+            <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button class="menu-item" id="mi-about">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 11v5M12 8.2v.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+            <span id="m-about">عن CHAT XM</span>
+            <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="sheet-view" id="view-chats">
+        <div class="sheet-head">
+          <button class="sheet-back" data-back="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="b-back1">رجوع</span></button>
+          <span id="c-title">المحادثات المحفوظة</span>
+        </div>
+        <div class="list" id="chats-list"></div>
+        <button class="btn btn-primary" id="btn-new2" style="margin-top:12px">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <span id="c-new">محادثة جديدة</span>
+        </button>
+      </div>
+
+      <div class="sheet-view" id="view-settings">
+        <div class="sheet-head">
+          <button class="sheet-back" data-back="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="b-back2">رجوع</span></button>
+          <span id="s-title">الإعدادات</span>
+        </div>
+
+        <div class="row-toggle">
+          <span id="s-lang">اللغة</span>
+          <button class="switch on" id="lang-sw" role="switch" aria-checked="true" aria-label="اللغة"></button>
+        </div>
+        <div style="font-size:11.5px;color:var(--text-3);padding:5px 2px 0;display:flex;gap:6px;align-items:center" id="s-lang-note"><span dir="rtl">عربي RTL</span><span style="opacity:.5">/</span><span dir="ltr">English LTR</span></div>
+
+        <div style="font-size:13px;color:var(--text-2);padding:16px 2px 4px;font-weight:700" id="s-api-h">مفتاح API بتاعك (اختياري)</div>
+        <div class="note" id="s-api-note">
+          <b>من غير مفتاح:</b> الشات شغال بوضع تجريبي بردود جاهزة. لو حطيت مفتاح OpenAI-compatible، الشات هيبقى ردود حقيقية من المتصفح على طول.
+        </div>
+
+        <label class="field">
+          <span id="s-base">Base URL</span>
+          <input id="in-base" type="url" inputmode="url" dir="ltr" placeholder="https://api.openai.com/v1" autocomplete="off" spellcheck="false">
+        </label>
+        <label class="field">
+          <span id="s-key">API key</span>
+          <input id="in-key" type="password" dir="ltr" placeholder="sk-..." autocomplete="off" spellcheck="false">
+          <span class="hint" id="s-key-hint">بيتخزن في localStorage على الجهاز ده بس، ومش بيتبعت لأي حد غير السيرفر اللي انت كاتبه.</span>
+        </label>
+        <label class="field">
+          <span id="s-model">Model</span>
+          <input id="in-model" type="text" dir="ltr" placeholder="gpt-4o-mini" autocomplete="off" spellcheck="false">
+          <span class="hint" id="s-model-hint">اكتب اسم الموديل زي ما سيرفرك بيسميه بالظبط. مثال: gpt-4o-mini — الحرف الرابع o مش صفر.</span>
+        </label>
+
+        <div class="btn-row">
+          <button class="btn" id="btn-test">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-3.2-6.4M20 4v4.5h-4.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span id="s-test">اختبر</span>
+          </button>
+          <button class="btn btn-primary" id="btn-save">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span id="s-save">احفظ</span>
+          </button>
+        </div>
+
+        <div class="note warn" id="s-cors">
+          <b>مهم:</b> الطلب بيطلع من المتصفح مباشرة، فالسيرفر لازم يسمح بـ CORS. لو ظهر خطأ اتصال، جرّب سيرفر تاني بيسمح بالطلبات من المتصفح.
+        </div>
+        <div class="note" id="s-mic-note"></div>
+
+        <button class="btn" id="btn-clear" style="width:100%;margin-top:12px">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M9 7V5h6v2M7 7l1 12h8l1-12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span id="s-clear">امسح المفتاح والمحادثات من الجهاز</span>
+        </button>
+      </div>
+
+      <div class="sheet-view" id="view-about">
+        <div class="sheet-head">
+          <button class="sheet-back" data-back="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="b-back3">رجوع</span></button>
+          <span id="a-title">عن التطبيق</span>
+        </div>
+        <div class="about-brand">
+          <img src="logo.png" alt="">
+          <div>
+            <div class="ab-n">CHAT <i>XM</i></div>
+            <div class="ab-t" id="a-tag">نسخة المتصفح من تطبيق أندرويد</div>
+          </div>
+        </div>
+        <p class="about-p" id="a-p1">دي نسخة ويب من تطبيق CHAT XM، شغالة في المتصفح من غير تحميل.</p>
+        <div class="note" id="a-p2">
+          <b>إيه اللي شغال فعلاً هنا:</b> واجهة الشات كاملة، ردود تجريبية محلية، حفظ المحادثات على جهازك، رفع صورة بمعاينة، ونسخ وإعادة توليد.
+        </div>
+        <div class="note warn" id="a-p3">
+          <b>إيه اللي مش شغال:</b> مفيش ذكاء اصطناعي حقيقي في الوضع التجريبي، والبث الحي للردود بيعتمد على السيرفر اللي تحطه، والميكروفون محتاج متصفح بيدعم SpeechRecognition واتصال نت.
+        </div>
+        <p class="about-tiny" id="a-p4">مفيش مفتاح API مكتوب جوه الصفحة، ومفيش أي رقم أو إيميل.</p>
+      </div>
+
+    </div>
+  </div>
+
+  <input type="file" id="file-img" accept="image/*" hidden>
+  <input type="file" id="file-any" hidden>
+</div>
+
+<script src="app.js" defer></script>
+</body>
+</html>
