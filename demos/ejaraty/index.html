@@ -1,0 +1,859 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f766e">
+<title>إيجاراتي — متابعة الإيجارات والوحدات</title>
+<style>
+:root{
+  --bg:#f2f5f4;--card:#fff;--ink:#12211c;--muted:#6b7a75;--line:#e2e8e6;
+  --accent:#0f766e;--accent-d:#0b5f59;--accent-s:#e6f4f1;
+  --ok:#15803d;--ok-s:#e9f7ee;--warn:#b45309;--warn-s:#fef4e6;--warn-l:#f2d5a8;
+  --danger:#b91c1c;--danger-s:#fdecec;--wa:#1faa53;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Noto Sans Arabic","Segoe UI",Tahoma,sans-serif;
+  background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5;
+  padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,select,textarea{font-family:inherit;font-size:16px;color:var(--ink)}
+h1,h2,h3,p{margin:0}
+.num{font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+
+/* ===== header ===== */
+.top{position:sticky;top:0;z-index:30;color:#fff;
+  background:linear-gradient(160deg,#0f766e,#0b5f59);
+  padding:12px 13px 11px;border-radius:0 0 20px 20px;
+  box-shadow:0 6px 18px rgba(15,118,110,.16)}
+.brand{display:flex;align-items:center;gap:9px}
+.logo{width:36px;height:36px;border-radius:11px;background:rgba(255,255,255,.16);
+  display:grid;place-items:center;font-size:18px;flex:0 0 auto}
+.brand h1{font-size:16.5px;font-weight:800}
+.brand p{font-size:11px;opacity:.85;margin-top:1px}
+.monthnav{margin-top:10px;display:flex;align-items:center;gap:4px;
+  background:rgba(255,255,255,.14);border-radius:12px;padding:3px}
+.monthnav button{color:#fff;padding:8px 11px;border-radius:9px;font-size:15px;line-height:1}
+.monthnav button:active{background:rgba(255,255,255,.2)}
+#monthLabel{flex:1;text-align:center;font-size:13px;font-weight:700;line-height:1.25}
+#monthLabel small{display:block;font-size:10px;font-weight:500;opacity:.85}
+
+/* ===== layout ===== */
+main{padding:11px 12px 0;max-width:520px;margin:0 auto}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 8px}
+.stat .lbl{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat .val{font-size:15.5px;font-weight:800;margin-top:2px;letter-spacing:-.3px}
+.stat .val small{font-size:9.5px;font-weight:600;color:var(--muted);margin-inline-start:3px}
+.stat.ok .val{color:var(--ok)}
+.stat.bad .val{color:var(--danger)}
+
+.alert{margin-top:9px;background:var(--warn-s);border:1px solid var(--warn-l);
+  border-radius:14px;padding:10px 11px;color:#7c4a06}
+.alert-head{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;width:100%}
+.alert-head .ic{font-size:14px}
+.alert-head .more{margin-inline-start:auto;font-size:10.5px;font-weight:600;opacity:.85}
+.alert ul{list-style:none;margin:7px 0 0;padding:0;display:none}
+.alert.open ul{display:block}
+.alert li{display:flex;align-items:center;gap:7px;font-size:11.5px;padding:6px 0;
+  border-top:1px dashed rgba(180,83,9,.28)}
+.alert li:first-child{border-top:0}
+.alert li .grow{flex:1;min-width:0}
+.alert li .grow span{display:block;font-size:10px;opacity:.85}
+.mini{font-size:10.5px;font-weight:700;background:#fff;border:1px solid var(--warn-l);
+  color:#8a5209;padding:4px 8px;border-radius:8px;white-space:nowrap}
+
+.tabs{display:flex;gap:3px;background:#e6ebe9;border-radius:12px;padding:3px;margin-top:11px}
+.tabs button{flex:1;padding:8px 1px;border-radius:9px;font-size:12px;font-weight:700;
+  color:#5b6a65;display:flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap}
+.tabs button .cnt{font-size:9.5px;background:rgba(0,0,0,.07);border-radius:999px;padding:1px 5px}
+.tabs button.active{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(18,33,28,.14)}
+.tabs button.active .cnt{background:var(--accent-s);color:var(--accent)}
+
+.list{margin-top:9px;display:flex;flex-direction:column;gap:8px}
+.ucard{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:10px 11px}
+.ucard.late{border-color:#f2c6c6}
+.ucard.vacant{border-color:var(--warn-l);background:linear-gradient(180deg,#fffdf8,#fff)}
+.uhead{display:flex;align-items:flex-start;gap:7px}
+.uname{font-size:14px;font-weight:800;flex:1;min-width:0;overflow-wrap:anywhere}
+.chip{font-size:10px;font-weight:700;padding:3px 7px;border-radius:999px;white-space:nowrap;flex:0 0 auto}
+.chip.ok{background:var(--ok-s);color:var(--ok)}
+.chip.bad{background:var(--danger-s);color:var(--danger)}
+.chip.neutral{background:#eef1f0;color:#5b6a65}
+.chip.warn{background:var(--warn-s);color:var(--warn)}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:2px 9px;margin-top:4px;font-size:11px;color:var(--muted)}
+.meta>span{display:inline;white-space:nowrap}
+.meta .cur{margin-inline-start:3px}
+.meta .t{font-weight:700;color:#2c3d37;max-width:150px;overflow:hidden;text-overflow:ellipsis}
+.ic-s{width:13px;height:13px;margin-inline-end:3px;opacity:.55;flex:0 0 auto}
+.bell{width:15px;height:15px;flex:0 0 auto}
+.meta b{color:#33443e;font-weight:700}
+.payrow{display:flex;gap:6px;margin-top:8px}
+.paybtn{flex:1;padding:8px 8px;border-radius:10px;border:1px solid var(--accent);
+  color:var(--accent);background:var(--accent-s);font-size:11.5px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;gap:4px}
+.paybtn.paid{border-color:#bfe4cd;background:var(--ok-s);color:var(--ok)}
+.paybtn:active{transform:scale(.985)}
+.iconbtn{width:36px;flex:0 0 36px;border-radius:10px;border:1px solid var(--line);
+  background:#fafbfa;color:#5b6a65;font-size:14px;display:grid;place-items:center}
+.amount{font-size:19px;font-weight:800;color:var(--danger);letter-spacing:-.3px}
+.amount small{font-size:10.5px;font-weight:600;color:var(--muted);margin-inline-start:3px}
+.subline{font-size:11px;color:var(--muted);margin-top:1px}
+.wa{margin-top:8px;width:100%;background:var(--wa);color:#fff;border-radius:10px;
+  padding:9px;font-size:12px;font-weight:700;display:flex;align-items:center;
+  justify-content:center;gap:5px}
+.wa:active{filter:brightness(.96)}
+.wa[disabled]{background:#cdd6d2;color:#fff}
+.months{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.mchip{font-size:10.5px;font-weight:600;border:1px dashed #e3b6b6;color:#a33;
+  background:#fff;padding:4px 7px;border-radius:7px}
+.mchip:active{background:var(--ok-s)}
+.hint{font-size:10px;color:var(--muted);margin-top:6px}
+.empty{margin-top:12px;background:var(--card);border:1px dashed #cfd8d5;border-radius:15px;
+  padding:20px 14px;text-align:center}
+.empty .e-ic{font-size:26px;opacity:.7}
+.empty h3{font-size:13.5px;font-weight:800;margin-top:5px}
+.empty p{font-size:11.5px;color:var(--muted);margin-top:3px}
+.sec-title{display:flex;align-items:center;gap:7px;margin:14px 2px 0;font-size:12.5px;font-weight:800}
+.sec-title .line{flex:1;height:1px;background:var(--line)}
+.sec-title .n{font-size:10px;color:var(--muted);font-weight:600}
+.totalbar{margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:10px 11px;display:flex;align-items:center;gap:8px}
+.totalbar .tb-l{font-size:11.5px;color:var(--muted);flex:1}
+.totalbar .tb-v{font-size:15px;font-weight:800}
+
+/* ===== fab + bottom bar ===== */
+.fab{position:fixed;inset-inline-start:14px;bottom:calc(14px + env(safe-area-inset-bottom));
+  z-index:35;background:var(--accent);color:#fff;border-radius:15px;
+  padding:11px 14px;font-size:12.5px;font-weight:800;display:flex;align-items:center;gap:5px;
+  box-shadow:0 8px 20px rgba(15,118,110,.35)}
+.fab:active{transform:scale(.97)}
+
+/* ===== modal / sheet ===== */
+.scrim{position:fixed;inset:0;background:rgba(10,24,20,.45);z-index:40;
+  display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:520px;background:var(--card);border-radius:20px 20px 0 0;
+  padding:14px 14px calc(14px + env(safe-area-inset-bottom));
+  max-height:92vh;overflow:auto;animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+.sheet-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.sheet-head h2{font-size:15px;font-weight:800;flex:1}
+.sheet-head button{font-size:19px;color:var(--muted);padding:2px 6px}
+.field{margin-bottom:10px}
+.field label{display:block;font-size:11.5px;font-weight:700;color:#44554f;margin-bottom:4px}
+.field input,.field select{width:100%;min-width:0;max-width:100%;padding:10px 11px;
+  border:1px solid #d8e0dd;border-radius:11px;background:#fbfcfc;outline:none}
+.field input:focus,.field select:focus{border-color:var(--accent);background:#fff;
+  box-shadow:0 0 0 3px rgba(15,118,110,.1)}
+.field .fh{font-size:10px;color:var(--muted);margin-top:3px}
+.field input[type=date],.field input[type=month]{font-size:14px;padding-inline:9px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.actions{display:flex;gap:8px;margin-top:14px}
+.btn{flex:1;padding:12px;border-radius:12px;font-size:13px;font-weight:800;text-align:center}
+.btn.primary{background:var(--accent);color:#fff}
+.btn.primary:active{background:var(--accent-d)}
+.btn.ghost{background:#f0f3f2;color:#3b4b45}
+.btn.danger{background:var(--danger-s);color:var(--danger)}
+.btn[disabled]{opacity:.5}
+.err{background:var(--danger-s);color:var(--danger);font-size:11.5px;font-weight:600;
+  padding:8px 10px;border-radius:9px;margin-bottom:9px}
+
+/* ===== toast ===== */
+.toast{position:fixed;bottom:calc(84px + env(safe-area-inset-bottom));inset-inline:0;
+  display:flex;justify-content:center;z-index:60;pointer-events:none;padding:0 16px}
+.toast div{background:#17332c;color:#fff;font-size:12.5px;font-weight:600;
+  padding:9px 15px;border-radius:999px;box-shadow:0 8px 22px rgba(0,0,0,.25);
+  animation:pop .2s ease-out;max-width:100%;text-align:center}
+@keyframes pop{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+
+/* ===== whatsapp preview ===== */
+.wa-prev{background:#e7f8ee;border:1px solid #bfe8cf;border-radius:12px;padding:10px;
+  font-size:12px;line-height:1.7;white-space:pre-wrap;color:#14432a;margin-bottom:10px}
+.footnote{font-size:10px;color:var(--muted);text-align:center;margin:16px 0 8px;line-height:1.6}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <div class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V21h13V9.5"/><path d="M9.5 21v-6h5v6"/></svg></div>
+    <div style="flex:1">
+      <h1>إيجاراتي</h1>
+      <p id="brandSub">متابعة الإيجارات والوحدات</p>
+    </div>
+    <button class="iconbtn" id="btnMenu" aria-label="إعدادات"
+      style="background:rgba(255,255,255,.16);border-color:transparent;color:#fff">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1Z"/></svg></button>
+  </div>
+  <div class="monthnav">
+    <button id="prevMonth" aria-label="الشهر السابق">›</button>
+    <div id="monthLabel">—</div>
+    <button id="nextMonth" aria-label="الشهر التالي">‹</button>
+  </div>
+</header>
+
+<main>
+  <section class="stats" id="stats"></section>
+
+  <section class="alert" id="incAlert" hidden>
+    <button class="alert-head" id="incToggle">
+      <svg class="bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+      <span id="incHeadTxt">تنبيه الزيادة السنوية</span>
+      <span class="more" id="incMore">التفاصيل ›</span>
+    </button>
+    <ul id="incList"></ul>
+  </section>
+
+  <nav class="tabs" id="tabs">
+    <button data-tab="units" class="active">الوحدات <span class="cnt" id="cntUnits">0</span></button>
+    <button data-tab="late">المتأخرات <span class="cnt" id="cntLate">0</span></button>
+    <button data-tab="vacant">الفاضية <span class="cnt" id="cntVacant">0</span></button>
+  </nav>
+
+  <section id="view"></section>
+  <p class="footnote">البيانات محفوظة في المتصفح على الجهاز ده · تصدير CSV من الإعدادات</p>
+</main>
+
+<button class="fab" id="btnAdd">+ وحدة جديدة</button>
+
+<div id="modalHost"></div>
+<div class="toast" id="toastHost"></div>
+
+<script>
+'use strict';
+/* ================= helpers ================= */
+var KEY = 'rentTracker.v1';
+var MONTHS_AR = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+var $ = function(s, r){ return (r||document).querySelector(s); };
+var $$ = function(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
+var pad = function(n){ return (n<10?'0':'')+n; };
+var uid = function(){ return 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2,6); };
+var esc = function(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+var num = function(v){ var n = parseFloat(String(v==null?'':v).replace(/[^\d.\-]/g,'')); return isFinite(n)?n:0; };
+var fmt = function(n){
+  n = Math.round((num(n) + Number.EPSILON) * 100) / 100;
+  var s = (Math.abs(n) % 1 === 0) ? String(Math.abs(n)) : Math.abs(n).toFixed(2);
+  return (n<0?'-':'') + s.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+};
+var money = function(n){ return fmt(n) + ' ج.م'; };
+
+function todayMk(){ var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth()+1); }
+/* مهلة ٥ أيام في أول الشهر قبل ما نعتبره متأخر */
+function isLateMonth(mk){
+  var cur = todayMk();
+  if(mk < cur) return true;
+  if(mk > cur) return false;
+  return new Date().getDate() > 5;
+}
+function mkOf(d){ return d.getFullYear() + '-' + pad(d.getMonth()+1); }
+function parseMk(mk){ var p = String(mk||'').split('-'); return { y: +p[0], m: +p[1] }; }
+function addMk(mk, n){ var p = parseMk(mk); var t = p.y*12 + (p.m-1) + n; return Math.floor(t/12) + '-' + pad((t%12)+1); }
+function diffMk(a, b){ var pa = parseMk(a), pb = parseMk(b); return (pb.y*12+pb.m) - (pa.y*12+pa.m); }
+function mkLabel(mk){ var p = parseMk(mk); return MONTHS_AR[p.m-1] + ' ' + p.y; }
+function mkShort(mk){ var p = parseMk(mk); return MONTHS_AR[p.m-1].slice(0,3) + ' ' + String(p.y).slice(2); }
+function mkOfDate(str){ if(!str) return null; var m = String(str).match(/^(\d{4})-(\d{2})/); return m ? m[1]+'-'+m[2] : null; }
+function dateOf(str){ var m = String(str||'').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? new Date(+m[1], +m[2]-1, +m[3]) : null; }
+function fmtDate(str){ var d = dateOf(str); if(!d) return '—';
+  return d.getDate() + ' ' + MONTHS_AR[d.getMonth()] + ' ' + d.getFullYear(); }
+function addMonthsToDate(str, n){ var d = dateOf(str); if(!d) return null;
+  d.setMonth(d.getMonth()+n); return d; }
+function daysBetween(a, b){ return Math.round((b - a) / 86400000); }
+
+/* ================= state ================= */
+var state = { units: [], payments: {}, settings: { currency: 'ج.م' } };
+var ui = { month: todayMk(), tab: 'units', incOpen: false };
+
+function save(){
+  try { localStorage.setItem(KEY, JSON.stringify(state)); }
+  catch(e){ toast('مش قادر أحفظ البيانات على الجهاز'); }
+}
+function load(){
+  try {
+    var raw = localStorage.getItem(KEY);
+    if(!raw) return false;
+    var o = JSON.parse(raw);
+    if(!o || !Array.isArray(o.units)) return false;
+    state.units = o.units;
+    state.payments = o.payments && typeof o.payments === 'object' ? o.payments : {};
+    state.settings = Object.assign({ currency: 'ج.م' }, o.settings || {});
+    return true;
+  } catch(e){ return false; }
+}
+
+/* ================= domain ================= */
+function isOccupied(u){ return !!(u.tenant && String(u.tenant).trim()); }
+function isPaid(u, mk){ return !!(state.payments[u.id] && state.payments[u.id][mk]); }
+function setPaid(u, mk, val){
+  if(!state.payments[u.id]) state.payments[u.id] = {};
+  if(val) state.payments[u.id][mk] = true; else delete state.payments[u.id][mk];
+  if(!Object.keys(state.payments[u.id]).length) delete state.payments[u.id];
+  save();
+}
+/* أول شهر يبدأ منه الحساب = الأحدث بين بداية الإيجار وشهر إضافة الوحدة للتطبيق */
+function chargeStart(u){
+  var s = mkOfDate(u.startDate);
+  var t = u.since ? String(u.since).slice(0,7) : null;
+  if(s && t) return s > t ? s : t;
+  return s || t || '2000-01';
+}
+/* هل الوحدة محسوبة عليها قيمة الشهر ده؟ */
+function chargeable(u, mk){ return isOccupied(u) && diffMk(chargeStart(u), mk) >= 0; }
+function monthsRange(fromMk, toMk){
+  var out = [], n = diffMk(fromMk, toMk);
+  if(n < 0) return out;
+  if(n > 60) { fromMk = addMk(toMk, -60); n = 60; }
+  for(var i=0;i<=n;i++) out.push(addMk(fromMk, i));
+  return out;
+}
+/* الشهور المستحقة غير المدفوعة لحد الشهر المختار */
+function unpaidMonths(u, sel){
+  if(!chargeable(u, sel)) return [];
+  return monthsRange(chargeStart(u), sel).filter(function(m){ return !isPaid(u, m); });
+}
+/* المتأخر = شهر فات خلاص (قبل الشهر الحالي) ومش مدفوع */
+function lateMonths(u, sel){
+  return unpaidMonths(u, sel).filter(isLateMonth);
+}
+function arrearsAmount(u, sel){ return lateMonths(u, sel).length * num(u.rent); }
+function arrearsTotal(sel){
+  return state.units.reduce(function(s,u){ return s + arrearsAmount(u, sel); }, 0);
+}
+function expectedFor(sel){
+  return state.units.reduce(function(s,u){ return s + (chargeable(u, sel) ? num(u.rent) : 0); }, 0);
+}
+function collectedFor(sel){
+  return state.units.reduce(function(s,u){
+    return s + (chargeable(u, sel) && isPaid(u, sel) ? num(u.rent) : 0); }, 0);
+}
+/* عدد شهور الفراغ = من شهر "فاضي من" لحد الشهر الحالي */
+function vacantMonths(u){
+  if(!u.vacantSince) return null;
+  var n = diffMk(u.vacantSince, todayMk()) + 1;
+  return n > 0 ? n : 0;
+}
+/* الزيادة السنوية */
+function increaseBase(u){ return u.lastIncrease || u.startDate || null; }
+function nextIncrease(u){
+  var b = dateOf(increaseBase(u));
+  if(!b) return null;
+  return new Date(b.getFullYear()+1, b.getMonth(), b.getDate());
+}
+function increaseDays(u){ var d = nextIncrease(u); if(!d) return null;
+  var t = new Date(); t.setHours(0,0,0,0); return daysBetween(t, d); }
+function needsIncrease(u, within){
+  if(!isOccupied(u) || num(u.rent) <= 0) return false;
+  var d = increaseDays(u);
+  return d !== null && d <= (within || 60);
+}
+
+/* ================= seed demo ================= */
+function demoData(){
+  var cur = todayMk();
+  var units = [
+    { id: 'u1', name: 'شقة ١ — الدور الأول', rent: 4500, tenant: 'أحمد مصطفى',
+      phone: '01001234567', startDate: '2023-03-01', lastIncrease: '2025-03-01', vacantSince: '', notes: '', since: addMk(cur,-4) },
+    { id: 'u2', name: 'شقة ٢ — الدور الأول', rent: 3800, tenant: 'منى عبد الرحمن',
+      phone: '01122334455', startDate: '2024-01-15', lastIncrease: addMk(cur, -11) + '-20', vacantSince: '', notes: '', since: addMk(cur,-4) },
+    { id: 'u3', name: 'محل تجاري — الأرضي', rent: 9000, tenant: 'كافيه النور',
+      phone: '01233445566', startDate: '2022-09-01', lastIncrease: '2025-01-01', vacantSince: '', notes: '', since: addMk(cur,-4) },
+    { id: 'u4', name: 'شقة ٣ — الدور التاني', rent: 4000, tenant: '',
+      phone: '', startDate: '2021-06-01', lastIncrease: '2025-06-01', vacantSince: addMk(cur, -3) + '-01', notes: '', since: addMk(cur,-4) }
+  ];
+  var pay = { u1:{}, u2:{}, u3:{} };
+  var back = monthsRange(addMk(cur, -4), cur);
+  back.forEach(function(m, i){
+    if(m !== cur) { pay.u1[m] = true; }
+    if(m !== cur && m !== addMk(cur,-1)) pay.u2[m] = true;
+    if(m !== cur) pay.u3[m] = true;
+  });
+  pay.u1[cur] = true;
+  return { units: units, payments: pay, settings: { currency: 'ج.م' } };
+}
+
+/* ================= whatsapp ================= */
+function waPhone(p){
+  var d = String(p||'').replace(/[^\d]/g,'');
+  if(!d) return '';
+  if(d.indexOf('00') === 0) d = d.slice(2);
+  if(d.charAt(0) === '0') d = '20' + d.slice(1);
+  else if(d.length === 10 && d.charAt(0) === '1') d = '20' + d;
+  return d;
+}
+function waMessage(u, sel){
+  var ms = lateMonths(u, sel);
+  var amt = ms.length * num(u.rent);
+  var list = ms.slice(-4).map(mkLabel).join('، ');
+  if(ms.length > 4) list = 'من ' + mkLabel(ms[0]) + ' لحد ' + mkLabel(ms[ms.length-1]);
+  var who = String(u.tenant||'').trim();
+  var msg = 'السلام عليكم ' + who + ' 👋\n';
+  msg += 'تذكير ودّي بخصوص إيجار ' + u.name + '.\n';
+  msg += 'متأخر ' + ms.length + (ms.length === 1 ? ' شهر' : ' شهور') + ' (' + list + ')';
+  msg += ' بإجمالي ' + money(amt) + '.\n';
+  msg += 'ياريت تحوّل المبلغ في أقرب وقت، ولو فيه أي ظرف قولّي ونظبطها. شكرًا ليك 🙏';
+  return msg;
+}
+function waLink(u, sel){
+  var ph = waPhone(u.phone);
+  return 'https://wa.me/' + ph + '?text=' + encodeURIComponent(waMessage(u, sel));
+}
+
+/* ================= render: header ================= */
+function renderStats(){
+  var sel = ui.month;
+  var exp = expectedFor(sel), col = collectedFor(sel), arr = arrearsTotal(sel);
+  var lateCount = state.units.filter(function(u){ return lateMonths(u, sel).length > 0; }).length;
+  $('#stats').innerHTML =
+    '<div class="stat"><div class="lbl">المتوقع</div><div class="val num">' + fmt(exp) +
+      '<small>ج.م</small></div></div>' +
+    '<div class="stat ok"><div class="lbl">المحصّل</div><div class="val num">' + fmt(col) +
+      '<small>ج.م</small></div></div>' +
+    '<div class="stat ' + (arr>0?'bad':'') + '"><div class="lbl">متأخرات' +
+      (lateCount?' · '+lateCount:'') + '</div><div class="val num">' + fmt(arr) +
+      '<small>ج.م</small></div></div>';
+  var isCur = sel === todayMk();
+  $('#monthLabel').innerHTML = mkLabel(sel) + '<small>' +
+    (isCur ? 'الشهر الحالي' : 'شهر تاني') + '</small>';
+}
+function renderIncreaseAlert(){
+  var list = state.units.filter(function(u){ return needsIncrease(u, 60); })
+    .sort(function(a,b){ return increaseDays(a) - increaseDays(b); });
+  var box = $('#incAlert');
+  if(!list.length){ box.hidden = true; return; }
+  box.hidden = false;
+  var overdue = list.filter(function(u){ return increaseDays(u) < 0; }).length;
+  $('#incHeadTxt').textContent = overdue
+    ? 'الزيادة السنوية مستحقة لـ ' + list.length + ' وحدة'
+    : 'الزيادة السنوية قربت لـ ' + list.length + ' وحدة';
+  $('#incMore').textContent = ui.incOpen ? 'إخفاء ›' : 'التفاصيل ›';
+  box.classList.toggle('open', ui.incOpen);
+  $('#incList').innerHTML = list.map(function(u){
+    var d = increaseDays(u);
+    var nx = nextIncrease(u);
+    var when = d < 0
+      ? 'مستحقة من ' + (MONTHS_AR[nx.getMonth()] + ' ' + nx.getFullYear())
+      : (d === 0 ? 'النهاردة' : 'بعد ' + d + ' يوم');
+    return '<li><div class="grow"><b>' + esc(u.name) + '</b>' +
+      '<span>' + esc(u.tenant) + ' · ' + fmt(u.rent) + ' ج.م</span></div>' +
+      '<button class="mini" data-raise="' + u.id + '">' + when + ' · زوّد</button></li>';
+  }).join('');
+}
+
+/* ================= render: views ================= */
+function cardStatus(u, sel){
+  if(!isOccupied(u)) return { cls:'warn', txt:'فاضية' };
+  if(isPaid(u, sel)) return { cls:'ok', txt:'مدفوع' };
+  var l = lateMonths(u, sel).length;
+  if(l > 0) return { cls:'bad', txt:'متأخر ' + l + ' ش' };
+  if(chargeable(u, sel)) return { cls:'neutral', txt:'مستحق' };
+  return { cls:'neutral', txt:'لسه مبدأش' };
+}
+function incChip(u){
+  if(!isOccupied(u)) return '';
+  var d = increaseDays(u);
+  if(d === null) return '';
+  if(d < 0) return '<span class="chip bad">الزيادة فاتت</span>';
+  if(d <= 60) return '<span class="chip warn">زيادة بعد ' + d + 'ي</span>';
+  return '';
+}
+function viewUnits(){
+  if(!state.units.length) return emptyState('مفيش وحدات لسه', 'ابدأ بإضافة أول وحدة عندك من الزرار تحت.', 'add');
+  return '<div class="list">' + state.units.map(function(u){
+    var st = cardStatus(u, ui.month);
+    var paid = isPaid(u, ui.month);
+    var cls = st.cls === 'bad' ? 'late' : (isOccupied(u) ? '' : 'vacant');
+    var lateAmt = arrearsAmount(u, ui.month);
+    var h = '<div class="ucard ' + cls + '" data-unit="' + u.id + '">' +
+      '<div class="uhead"><div class="uname">' + esc(u.name) + '</div>' +
+      '<span class="chip ' + st.cls + '">' + st.txt + '</span>' + incChip(u) + '</div>' +
+      '<div class="meta">' +
+        (isOccupied(u)
+          ? '<span class="t">' + esc(u.tenant) + '</span>'
+          : '<span>من غير مستأجر</span>') +
+        '<span>إيجار <b>' + fmt(u.rent) + '</b><span class="cur">ج.م</span></span>' +
+        (isOccupied(u) && u.startDate ? '<span>بداية ' + fmtDate(u.startDate) + '</span>' : '') +
+        (isOccupied(u) && mkOfDate(u.startDate) && u.since && mkOfDate(u.startDate) < String(u.since).slice(0,7)
+          ? '<span>الحساب من ' + mkLabel(String(u.since).slice(0,7)) + '</span>' : '') +
+      '</div>';
+    if(isOccupied(u)){
+      h += '<div class="payrow">' +
+        '<button class="paybtn ' + (paid?'paid':'') + '" data-pay="' + u.id + '">' +
+          (paid ? '✔ مدفوع — إلغاء' : 'علّم مدفوع') + '</button>' +
+        '<button class="iconbtn" data-edit="' + u.id + '" aria-label="تعديل">✎</button></div>';
+      if(lateAmt > 0)
+        h += '<div class="hint" style="color:#b91c1c">متأخرات تراكمية: <b>' + money(lateAmt) +
+             '</b> — التفاصيل في تبويب المتأخرات</div>';
+    } else {
+      var vm = vacantMonths(u);
+      h += '<div class="payrow"><button class="paybtn" data-edit="' + u.id + '">تسجيل مستأجر جديد</button>' +
+        '<button class="iconbtn" data-edit="' + u.id + '" aria-label="تعديل">✎</button></div>';
+      if(vm !== null) h += '<div class="hint">فاضية من ' + mkLabel(u.vacantSince) +
+        ' · ' + vm + ' شهر · خسارة تقديرية ' + money(vm * num(u.rent)) + '</div>';
+    }
+    return h + '</div>';
+  }).join('') + '</div>';
+}
+function viewLate(){
+  var rows = state.units.filter(function(u){ return lateMonths(u, ui.month).length > 0; })
+    .sort(function(a,b){ return arrearsAmount(b, ui.month) - arrearsAmount(a, ui.month); });
+  if(!rows.length) return emptyState('تمام، مفيش متأخرات 🎉', 'كل الوحدات المؤجرة مدفوعة لحد ' + mkLabel(ui.month) + '.', '');
+  var total = arrearsTotal(ui.month);
+  var h = '<div class="totalbar"><div class="tb-l">إجمالي المتأخرات · ' + rows.length + ' وحدة</div>' +
+    '<div class="tb-v num" style="color:#b91c1c">' + money(total) + '</div></div><div class="list">';
+  h += rows.map(function(u){
+    var ms = lateMonths(u, ui.month);
+    var amt = ms.length * num(u.rent);
+    var hasPhone = !!waPhone(u.phone);
+    return '<div class="ucard late" data-unit="' + u.id + '">' +
+      '<div class="uhead"><div class="uname">' + esc(u.name) + '</div>' +
+        '<span class="chip bad">' + ms.length + (ms.length===1?' شهر':' شهور') + '</span></div>' +
+      '<div class="meta"><span class="t">' + esc(u.tenant) + '</span>' +
+        '<span>' + (u.phone ? esc(u.phone) : 'مفيش رقم') + '</span></div>' +
+      '<div class="amount num">' + money(amt) + '</div>' +
+      '<div class="subline">' + fmt(u.rent) + ' ج.م × ' + ms.length + ' شهر · من ' + mkLabel(ms[0]) + '</div>' +
+      '<div class="months">' + ms.slice(-6).map(function(m){
+        return '<button class="mchip" data-paym="' + u.id + '|' + m + '">' + mkShort(m) + ' ✔</button>';
+      }).join('') + (ms.length > 6 ? '<span class="mchip" style="border-style:solid;opacity:.7">+' + (ms.length-6) + '</span>' : '') +
+      '</div>' +
+      '<button class="wa" data-wa="' + u.id + '" ' + (hasPhone?'':'disabled') + '>' +
+        (hasPhone
+          ? '<svg class="ic-s" style="opacity:.95;margin-inline-end:5px" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-1.6-.1a13 13 0 0 1-5.9-5.1c-.4-.7-.8-1.5-.8-2.2 0-.7.4-1.4.8-1.8.2-.2.4-.3.7-.3h.5c.2 0 .4 0 .5.4l.7 1.6c.1.2 0 .4-.1.6l-.4.5c-.1.2-.2.3 0 .6.5.9 1.6 2 2.6 2.4.2.1.4.1.6-.1l.6-.7c.2-.2.3-.2.5-.1l1.6.8c.3.1.4.2.4.4 0 .2 0 .5-.1.9Z"/></svg> ابعته رسالة واتساب'
+          : 'ضيف رقمه الأول') + '</button>' +
+      '</div>';
+  }).join('') + '</div>';
+  return h;
+}
+function viewVacant(){
+  var rows = state.units.filter(function(u){ return !isOccupied(u); });
+  if(!rows.length) return emptyState('كل الوحدات مؤجرة 👌', 'مفيش وحدات فاضية دلوقتي.', '');
+  var loss = rows.reduce(function(s,u){ var v = vacantMonths(u)||0; return s + v * num(u.rent); }, 0);
+  var h = '<div class="totalbar"><div class="tb-l">وحدات فاضية · ' + rows.length + '</div>' +
+    '<div class="tb-v num" style="color:#b45309">' + money(loss) + '</div></div><div class="list">';
+  h += rows.map(function(u){
+    var vm = vacantMonths(u);
+    return '<div class="ucard vacant" data-unit="' + u.id + '">' +
+      '<div class="uhead"><div class="uname">' + esc(u.name) + '</div>' +
+        '<span class="chip warn">فاضية</span></div>' +
+      '<div class="meta"><span>إيجار <b>' + fmt(u.rent) + '</b><span class="cur">ج.م</span></span>' +
+        (u.vacantSince ? '<span>فاضية من ' + mkLabel(u.vacantSince) + '</span>' : '') + '</div>' +
+      '<div class="amount num" style="color:#b45309">' +
+        (vm === null ? '—' : vm + ' شهر') + '<small style="color:#6b7a75"> فاضية</small></div>' +
+      '<div class="subline">' + (vm ? 'خسارة تقديرية ' + money(vm * num(u.rent)) : 'حدّد تاريخ الفراغ') + '</div>' +
+      '<div class="payrow"><button class="paybtn" data-edit="' + u.id + '">أجّرتها — سجّل المستأجر</button>' +
+        '<button class="iconbtn" data-edit="' + u.id + '" aria-label="تعديل">✎</button></div>' +
+      '</div>';
+  }).join('') + '</div>';
+  return h;
+}
+function emptyState(title, sub, action){
+  return '<div class="empty"><div class="e-ic"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="opacity:.55"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V21h13V9.5"/><path d="M9.5 21v-6h5v6"/></svg></div><h3>' + esc(title) + '</h3>' +
+    '<p>' + esc(sub) + '</p>' +
+    (action ? '<div class="actions" style="max-width:220px;margin:12px auto 0">' +
+      '<button class="btn primary" data-add="1">+ ضيف وحدة</button></div>' : '') + '</div>';
+}
+function render(){
+  renderStats();
+  renderIncreaseAlert();
+  var v = ui.tab === 'late' ? viewLate() : (ui.tab === 'vacant' ? viewVacant() : viewUnits());
+  $('#view').innerHTML = v;
+  $$('#tabs button').forEach(function(b){
+    b.classList.toggle('active', b.getAttribute('data-tab') === ui.tab);
+  });
+  var lateCount = state.units.filter(function(u){ return lateMonths(u, ui.month).length > 0; }).length;
+  var vacCount = state.units.filter(function(u){ return !isOccupied(u); }).length;
+  $('#cntUnits').textContent = state.units.length;
+  $('#cntLate').textContent = lateCount;
+  $('#cntVacant').textContent = vacCount;
+  $('#brandSub').textContent = state.units.length + ' وحدة · ' + (state.units.length - vacCount) + ' مؤجرة';
+}
+
+/* ================= sheets ================= */
+function openSheet(html){
+  var host = $('#modalHost');
+  host.innerHTML = '<div class="scrim" id="scrim"><div class="sheet" id="sheet">' + html + '</div></div>';
+  document.body.style.overflow = 'hidden';
+  var scrim = $('#scrim');
+  scrim.addEventListener('click', function(e){ if(e.target === scrim) closeSheet(); });
+}
+function closeSheet(){
+  $('#modalHost').innerHTML = '';
+  document.body.style.overflow = '';
+}
+function toast(msg){
+  var host = $('#toastHost');
+  host.innerHTML = '<div>' + esc(msg) + '</div>';
+  clearTimeout(toast._t);
+  toast._t = setTimeout(function(){ host.innerHTML = ''; }, 2400);
+}
+
+/* ================= unit form ================= */
+function openUnitForm(id){
+  var u = id ? state.units.filter(function(x){ return x.id === id; })[0] : null;
+  var isNew = !u;
+  u = u || { id:'', name:'', rent:'', tenant:'', phone:'', startDate:'', lastIncrease:'', vacantSince:'', notes:'' };
+  openSheet(
+    '<div class="sheet-head"><h2>' + (isNew?'وحدة جديدة':'تعديل الوحدة') + '</h2>' +
+      '<button data-close="1" aria-label="قفل">✕</button></div>' +
+    '<div class="err" id="formErr" hidden></div>' +
+    '<div class="field"><label>اسم / رقم الوحدة *</label>' +
+      '<input id="fName" value="' + esc(u.name) + '" placeholder="مثال: شقة ٣ — الدور التاني"></div>' +
+    '<div class="field"><label>الإيجار الشهري (ج.م)</label>' +
+      '<input id="fRent" type="number" inputmode="decimal" min="0" step="50" value="' + (u.rent===''?'':esc(u.rent)) + '" placeholder="0">' +
+      '<div class="fh">سيبها ٠ لو الوحدة مش بتأجر (مخزن مثلًا)</div></div>' +
+    '<div class="field"><label>المستأجر</label>' +
+      '<input id="fTenant" value="' + esc(u.tenant) + '" placeholder="سيبها فاضية لو الوحدة فاضية">' +
+      '<div class="fh">لو فاضية، الوحدة تتحسب في تبويب «الفاضية»</div></div>' +
+    '<div class="field"><label>التليفون (واتساب)</label>' +
+      '<input id="fPhone" type="tel" inputmode="tel" value="' + esc(u.phone) + '" placeholder="01xxxxxxxxx"></div>' +
+    '<div class="two">' +
+      '<div class="field"><label>بداية الإيجار</label><input id="fStart" type="date" value="' + esc(u.startDate) + '"></div>' +
+      '<div class="field"><label>آخر زيادة</label><input id="fInc" type="date" value="' + esc(u.lastIncrease) + '"></div>' +
+    '</div>' +
+    '<div class="two">' +
+      '<div class="field"><label>بداية الحساب</label>' +
+        '<input id="fSince" type="month" value="' + esc(u.since ? String(u.since).slice(0,7) : todayMk()) + '">' +
+        '<div class="fh">من الشهر ده نبدأ نحسب المستحقات</div></div>' +
+      '<div class="field"><label>فاضية من شهر</label>' +
+        '<input id="fVacant" type="month" value="' + esc(u.vacantSince ? String(u.vacantSince).slice(0,7) : '') + '">' +
+        '<div class="fh">عدد شهور الفراغ</div></div>' +
+    '</div>' +
+    '<div class="field"><label>ملاحظات</label>' +
+      '<input id="fNotes" value="' + esc(u.notes||'') + '" placeholder="اختياري"></div>' +
+    '<div class="actions">' +
+      '<button class="btn primary" id="btnSaveUnit">' + (isNew?'ضيف الوحدة':'حفظ التعديل') + '</button>' +
+      '<button class="btn ghost" data-close="1">إلغاء</button></div>' +
+    (isNew ? '' : '<div class="actions"><button class="btn danger" id="btnDelUnit">امسح الوحدة</button></div>')
+  );
+  $('#btnSaveUnit').addEventListener('click', function(){ saveUnit(id); });
+  var del = $('#btnDelUnit');
+  if(del) del.addEventListener('click', function(){
+    if(!confirm('تأكيد مسح الوحدة وكل علامات الدفع بتاعتها؟')) return;
+    state.units = state.units.filter(function(x){ return x.id !== id; });
+    delete state.payments[id];
+    save(); closeSheet(); render(); toast('اتمسحت الوحدة');
+  });
+  setTimeout(function(){ var n = $('#fName'); if(n) n.focus(); }, 60);
+}
+function saveUnit(id){
+  var name = $('#fName').value.trim();
+  var rentRaw = $('#fRent').value.trim();
+  var err = $('#formErr');
+  if(!name){ err.hidden = false; err.textContent = 'اكتب اسم أو رقم الوحدة.'; return; }
+  if(rentRaw !== '' && (num(rentRaw) < 0 || !isFinite(Number(rentRaw)))){
+    err.hidden = false; err.textContent = 'الإيجار لازم يكون رقم صفر أو أكتر.'; return; }
+  var data = {
+    name: name,
+    rent: rentRaw === '' ? 0 : Math.round(num(rentRaw) * 100) / 100,
+    tenant: $('#fTenant').value.trim(),
+    phone: $('#fPhone').value.trim(),
+    startDate: $('#fStart').value,
+    lastIncrease: $('#fInc').value,
+    vacantSince: $('#fVacant').value ? $('#fVacant').value + '-01' : '',
+    notes: $('#fNotes').value.trim()
+  };
+  if(!data.tenant && !data.vacantSince) data.vacantSince = todayMk() + '-01';
+  if(data.tenant) data.vacantSince = '';
+  data.since = $('#fSince').value ? $('#fSince').value + '-01' : todayMk() + '-01';
+  if(id){
+    state.units = state.units.map(function(u){ return u.id === id ? Object.assign({}, u, data) : u; });
+  } else {
+    data.id = uid();
+    state.units.push(data);
+  }
+  save(); closeSheet(); render();
+  toast(id ? 'اتحفظت التعديلات' : 'الوحدة اتضافت');
+}
+
+/* ================= increase ================= */
+function openRaise(id){
+  var u = state.units.filter(function(x){ return x.id === id; })[0];
+  if(!u) return;
+  var sug = Math.round(num(u.rent) * 1.1 / 50) * 50;
+  openSheet(
+    '<div class="sheet-head"><h2>الزيادة السنوية</h2><button data-close="1">✕</button></div>' +
+    '<div class="meta" style="margin-bottom:10px"><span class="t">' + esc(u.tenant) + '</span>' +
+      '<span>الحالي <b>' + money(u.rent) + '</b></span></div>' +
+    '<div class="field"><label>الإيجار الجديد بعد الزيادة (ج.م)</label>' +
+      '<input id="rRent" type="number" min="0" step="50" value="' + sug + '"></div>' +
+    '<div class="field"><label>تاريخ الزيادة</label><input id="rDate" type="date" value="' +
+      new Date().toISOString().slice(0,10) + '"></div>' +
+    '<div class="actions"><button class="btn primary" id="btnRaise">سجّل الزيادة</button>' +
+      '<button class="btn ghost" data-close="1">إلغاء</button></div>'
+  );
+  $('#btnRaise').addEventListener('click', function(){
+    var v = num($('#rRent').value);
+    if(v <= 0){ toast('اكتب قيمة الزيادة'); return; }
+    state.units = state.units.map(function(x){
+      return x.id === id ? Object.assign({}, x, { rent: v, lastIncrease: $('#rDate').value }) : x;
+    });
+    save(); closeSheet(); render(); toast('الزيادة اتسجلت: ' + money(v));
+  });
+}
+
+/* ================= whatsapp sheet ================= */
+function openWa(id){
+  var u = state.units.filter(function(x){ return x.id === id; })[0];
+  if(!u) return;
+  var link = waLink(u, ui.month);
+  openSheet(
+    '<div class="sheet-head"><h2>رسالة واتساب</h2><button data-close="1">✕</button></div>' +
+    '<div class="wa-prev">' + esc(waMessage(u, ui.month)) + '</div>' +
+    '<div class="actions"><a class="btn primary" style="display:block;text-decoration:none" href="' +
+      esc(link) + '" target="_blank" rel="noopener" id="waOpen">افتح واتساب وابعت</a></div>' +
+    '<div class="actions"><button class="btn ghost" id="waCopy">انسخ الرسالة</button>' +
+      '<button class="btn ghost" data-close="1">قفل</button></div>'
+  );
+  $('#waCopy').addEventListener('click', function(){
+    var t = waMessage(u, ui.month);
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(t).then(function(){ toast('اتنسخت'); },
+        function(){ toast('مش قادر أنسخ'); });
+    } else { toast('مش متاح على المتصفح ده'); }
+  });
+}
+
+/* ================= CSV ================= */
+function csvCell(v){ return '"' + String(v==null?'':v).replace(/"/g,'""') + '"'; }
+function csvText(){
+  var sel = ui.month;
+  var months = monthsRange(addMk(sel, -11), sel);
+  var head = ['الوحدة','المستأجر','التليفون','الإيجار الشهري','بداية الإيجار','آخر زيادة',
+    'الحالة','شهور متأخرة','إجمالي المتأخرات']
+    .concat(months.map(function(m){ return m; }))
+    .concat(['فاضي من','شهور الفراغ','بداية الحساب']);
+  var rows = [head];
+  state.units.forEach(function(u){
+    var ms = lateMonths(u, sel);
+    var row = [u.name, u.tenant || '—', u.phone || '', num(u.rent),
+      u.startDate || '', u.lastIncrease || '',
+      isOccupied(u) ? (isPaid(u,sel) ? 'مدفوع' : 'مستحق') : 'فاضي',
+      ms.length, ms.length * num(u.rent)];
+    months.forEach(function(m){
+      row.push(!isOccupied(u) ? 'فاضي'
+        : (!chargeable(u,m) ? 'مش متابع'
+        : (isPaid(u,m) ? 'مدفوع' : (isLateMonth(m) ? 'متأخر' : 'مستحق'))));
+    });
+    row.push(u.vacantSince || '');
+    row.push(u.since || '');
+    var vm = vacantMonths(u);
+    row.push(vm === null ? '' : vm);
+    rows.push(row);
+  });
+  rows.push([]);
+  rows.push(['إجمالي المتوقع للشهر', expectedFor(sel)]);
+  rows.push(['المحصّل للشهر', collectedFor(sel)]);
+  rows.push(['إجمالي المتأخرات', arrearsTotal(sel)]);
+  rows.push(['تاريخ التصدير', new Date().toLocaleString('ar-EG')]);
+  return '\ufeff' + rows.map(function(r){ return r.map(csvCell).join(','); }).join('\r\n');
+}
+function exportCsv(){
+  try {
+    var blob = new Blob([csvText()], { type: 'text/csv;charset=utf-8;' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'إيجارات-' + ui.month + '.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1500);
+    toast('تم تصدير ملف CSV');
+  } catch(e){ toast('التصدير مش متاح على المتصفح ده'); }
+}
+
+/* ================= menu ================= */
+function openMenu(){
+  openSheet(
+    '<div class="sheet-head"><h2>الإعدادات</h2><button data-close="1">✕</button></div>' +
+    '<div class="meta" style="margin-bottom:12px"><span>' + state.units.length + ' وحدة</span>' +
+      '<span>البيانات محفوظة على الجهاز ده</span></div>' +
+    '<div class="actions"><button class="btn primary" id="btnCsv">تصدير CSV</button></div>' +
+    '<div class="actions"><button class="btn ghost" id="btnDemo">رجّع البيانات التجريبية</button></div>' +
+    '<div class="actions"><button class="btn danger" id="btnWipe">امسح كل البيانات</button></div>' +
+    '<p class="hint" style="margin-top:14px;line-height:1.7">البيانات بتتحفظ في المتصفح (localStorage) ' +
+      'ويفضل مكانه بعد إعادة التحميل. لو مسحت بيانات المتصفح أو فتحت الملف من جهاز تاني، ' +
+      'البيانات مش هتكون موجودة — صدّر CSV كل فترة كنسخة احتياطية.</p>'
+  );
+  $('#btnCsv').addEventListener('click', function(){ exportCsv(); });
+  $('#btnDemo').addEventListener('click', function(){
+    if(!confirm('ده هيمسح البيانات الحالية ويحط ٤ وحدات تجريبية. تكمل؟')) return;
+    state = demoData(); save(); closeSheet(); render(); toast('رجعت البيانات التجريبية');
+  });
+  $('#btnWipe').addEventListener('click', function(){
+    if(!confirm('هتمسح كل الوحدات وكل علامات الدفع. متأكد؟')) return;
+    state = { units: [], payments: {}, settings: { currency: 'ج.م' } };
+    save(); closeSheet(); render(); toast('اتمسحت كل البيانات');
+  });
+}
+
+/* ================= events ================= */
+function setMonth(mk){ ui.month = mk; render(); }
+function shiftMonth(n){ ui.month = addMk(ui.month, n); render(); }
+
+function bind(){
+  document.addEventListener('click', function(e){
+    var t = e.target.closest('[data-close],[data-add],[data-edit],[data-pay],[data-paym],[data-wa],[data-raise],[data-tab]');
+    if(t){
+      if(t.hasAttribute('data-close')) { closeSheet(); return; }
+      if(t.hasAttribute('data-add')) { openUnitForm(); return; }
+      if(t.hasAttribute('data-edit')) { openUnitForm(t.getAttribute('data-edit')); return; }
+      if(t.hasAttribute('data-pay')){
+        var id = t.getAttribute('data-pay');
+        var u = state.units.filter(function(x){ return x.id === id; })[0];
+        if(!u) return;
+        var now = !isPaid(u, ui.month);
+        setPaid(u, ui.month, now);
+        render();
+        toast(now ? 'اتعلّمت مدفوع: ' + u.name : 'اتشالت علامة الدفع: ' + u.name);
+        return;
+      }
+      if(t.hasAttribute('data-paym')){
+        var parts = t.getAttribute('data-paym').split('|');
+        var uu = state.units.filter(function(x){ return x.id === parts[0]; })[0];
+        if(!uu) return;
+        setPaid(uu, parts[1], true);
+        render();
+        toast('اتحسب مدفوع: ' + mkLabel(parts[1]));
+        return;
+      }
+      if(t.hasAttribute('data-wa')) { openWa(t.getAttribute('data-wa')); return; }
+      if(t.hasAttribute('data-raise')) { openRaise(t.getAttribute('data-raise')); return; }
+      if(t.hasAttribute('data-tab')) { ui.tab = t.getAttribute('data-tab'); render(); return; }
+    }
+    if(e.target.closest('#btnAdd')) { openUnitForm(); return; }
+    if(e.target.closest('#btnMenu')) { openMenu(); return; }
+    if(e.target.closest('#prevMonth')) { shiftMonth(-1); return; }
+    if(e.target.closest('#nextMonth')) { shiftMonth(1); return; }
+    if(e.target.closest('#incToggle')) { ui.incOpen = !ui.incOpen; renderIncreaseAlert(); return; }
+  });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape') closeSheet();
+  });
+}
+
+/* ================= init ================= */
+var booted = false;
+function init(){
+  if(booted) return; booted = true;
+  if(!load()){ state = demoData(); save(); }
+  ui.month = todayMk();
+  ui.tab = 'units';
+  render();
+  bind();
+}
+document.addEventListener('DOMContentLoaded', init);
+if(document.readyState !== 'loading') init();
+
+window.__app = {
+  state: function(){ return state; },
+  setState: function(s){ state = s; save(); render(); },
+  ui: ui, render: render, save: save, setMonth: setMonth,
+  expectedFor: expectedFor, collectedFor: collectedFor, arrearsTotal: arrearsTotal,
+  lateMonths: lateMonths, unpaidMonths: unpaidMonths, vacantMonths: vacantMonths,
+  increaseDays: increaseDays, waLink: waLink, waMessage: waMessage, waPhone: waPhone,
+  csvText: csvText, money: money, fmt: fmt, todayMk: todayMk, addMk: addMk,
+  demoData: demoData, mkLabel: mkLabel
+};
+</script>
+</body>
+</html>
