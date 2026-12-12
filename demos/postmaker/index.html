@@ -185,7 +185,7 @@ function priceInfo(raw) {
     const n = Number(m[1]);
     const fmt = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(n);
     const cur = !m[2] ? ' جنيه' : /جنيه|ج\.?\s?م/i.test(m[2]) || /egp/i.test(m[2]) ? ' جنيه' : ' ' + m[2];
-    return { text: fmt + cur, phrase: ' بـ' + fmt + cur };
+    return { text: fmt + cur, phrase: ' بـ ' + fmt + cur };
   }
   return { text: t, phrase: ' — ' + t };
 }
@@ -255,8 +255,10 @@ const PALETTES = [
   { id: 'cream', name: 'أبيض', a: '#fffdf7', b: '#ece0c8', ink: '#1d1a16', accent: '#b08968', accentInk: '#fffdf7' }
 ];
 const FONT = '"Cairo","Noto Sans Arabic",Tahoma,Arial,sans-serif';
+const SAFE = 124;   /* المنطقة الآمنة: النص مايعديهاش من أي ناحية */
+const PAD = 76;     /* إطار الخلفية */
 
-/* ===== canvas text ===== */
+/* ===== canvas helpers ===== */
 function hexA(hex, a) {
   const h = hex.replace('#', '');
   const n = parseInt(h.length === 3 ? h.split('').map(c => c + c).join('') : h, 16);
@@ -272,48 +274,58 @@ function roundRect(ctx, x, y, w, h, r) {
   ctx.arcTo(x, y, x + w, y, rr);
   ctx.closePath();
 }
+function textW(ctx, t) {
+  const m = ctx.measureText(t);
+  return Math.max(m.width || 0, (m.actualBoundingBoxLeft || 0) + (m.actualBoundingBoxRight || 0));
+}
 function wrapText(ctx, text, maxWidth) {
   const out = [];
   let line = '';
   const push = () => { if (line) { out.push(line); line = ''; } };
   for (const w of text.split(/\s+/).filter(Boolean)) {
-    if (ctx.measureText(w).width > maxWidth) {
+    if (textW(ctx, w) > maxWidth) {
       push();
       let chunk = '';
       for (const ch of Array.from(w)) {
-        if (chunk && ctx.measureText(chunk + ch).width > maxWidth) { out.push(chunk); chunk = ch; }
+        if (chunk && textW(ctx, chunk + ch) > maxWidth) { out.push(chunk); chunk = ch; }
         else chunk += ch;
       }
       line = chunk;
       continue;
     }
     const t = line ? line + ' ' + w : w;
-    if (ctx.measureText(t).width <= maxWidth) line = t;
+    if (textW(ctx, t) <= maxWidth) line = t;
     else { push(); line = w; }
   }
   push();
   return out.length ? out : [text];
 }
-function fitText(ctx, text, o) {
-  const maxLines = o.maxLines || 6, ratio = o.lineRatio || 1.32;
-  for (let s = o.maxSize; s >= o.minSize; s -= 2) {
-    ctx.font = `${o.weight} ${s}px ${FONT}`;
-    const lines = wrapText(ctx, text, o.maxWidth);
-    const lineH = s * ratio;
-    if (lines.length <= maxLines && (!o.areaH || lines.length * lineH <= o.areaH)) return { size: s, lines, lineH };
+/* حدود الحبر الحقيقية من البكسلات، مش تقدير */
+function inkOfLines(lines, size, weight, lineH, startY) {
+  const off = document.createElement('canvas');
+  off.width = 1080; off.height = 1080;
+  const c = off.getContext('2d');
+  c.font = `${weight} ${size}px ${FONT}`;
+  c.textAlign = 'center';
+  c.textBaseline = 'alphabetic';
+  try { c.direction = 'rtl'; } catch (e) { }
+  c.fillStyle = '#fff';
+  lines.forEach((ln, i) => c.fillText(ln, 540, startY + i * lineH));
+  const d = c.getImageData(0, 0, 1080, 1080).data;
+  let left = 1080, right = 0, top = 1080, bottom = 0;
+  for (let y = 0; y < 1080; y++) {
+    const row = y * 4320;
+    for (let x = 0; x < 1080; x++) {
+      if (d[row + x * 4 + 3] > 12) {
+        if (x < left) left = x;
+        if (x > right) right = x;
+        if (y < top) top = y;
+        if (y > bottom) bottom = y;
+      }
+    }
   }
-  const s = o.minSize;
-  ctx.font = `${o.weight} ${s}px ${FONT}`;
-  const lineH = s * ratio;
-  let lines = wrapText(ctx, text, o.maxWidth);
-  const cap = Math.max(1, Math.min(maxLines, o.areaH ? Math.floor(o.areaH / lineH) : maxLines));
-  if (lines.length > cap) {
-    lines = lines.slice(0, cap);
-    let last = lines[cap - 1] + '…';
-    while (last.length > 2 && ctx.measureText(last).width > o.maxWidth) last = last.slice(0, -2) + '…';
-    lines[cap - 1] = last;
-  }
-  return { size: s, lines, lineH };
+  if (left > right) return null;
+  return { left, right, top, bottom };
 }
 function drawPattern(ctx, pal, pat, W, H) {
   ctx.save();
@@ -334,11 +346,12 @@ function drawPattern(ctx, pal, pat, W, H) {
   ctx.restore();
 }
 
+/* ===== رسم الصورة ===== */
 function drawPost() {
   const cv = $('#cv');
   if (!cv) return;
   const ctx = cv.getContext('2d');
-  const W = 1080, H = 1080, PAD = 76, MAXW = W - PAD * 2;
+  const W = 1080, H = 1080, MAXW = W - SAFE * 2;
   const pal = PALETTES[state.pal] || PALETTES[0];
   const pat = state.pat;
   ctx.clearRect(0, 0, W, H);
@@ -346,10 +359,9 @@ function drawPost() {
   g.addColorStop(0, pal.a); g.addColorStop(1, pal.b);
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   drawPattern(ctx, pal, pat, W, H);
-  // frame
   ctx.save();
   ctx.strokeStyle = hexA(pal.accent, 0.35); ctx.lineWidth = 6;
-  roundRect(ctx, 34, 34, W - 68, H - 68, 46); ctx.stroke();
+  roundRect(ctx, PAD / 2, PAD / 2, W - PAD, H - PAD, 46); ctx.stroke();
   ctx.restore();
 
   ctx.textAlign = 'center';
@@ -357,66 +369,114 @@ function drawPost() {
   try { ctx.direction = 'rtl'; } catch (e) { }
 
   const shop = (state.shop || '').trim() || 'اسم المحل';
-  const raw = (state.posts[state.sel] || '').replace(EMOJI, '').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+  const raw = (state.posts[state.sel] || '').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
   const body = raw || 'اكتب بياناتك واضغط «اعمل ٣ بوستات»';
 
-  // shop name
-  const shopFit = fitText(ctx, shop, { maxWidth: MAXW, maxLines: 2, maxSize: 70, minSize: 34, weight: 900, lineRatio: 1.24 });
+  /* اسم المحل: نجرّب مقاسات من الكبير للصغير لحد ما الحبر يدخل المنطقة الآمنة */
+  const shopTop = 96;
+  let shopFit = null, shopInk = null;
+  for (let size = 66; size >= 30; size -= 2) {
+    ctx.font = `900 ${size}px ${FONT}`;
+    const lines = wrapText(ctx, shop, MAXW);
+    if (lines.length > 2) continue;
+    const lineH = size * 1.24, sy = shopTop + size * 0.82;
+    const ink = inkOfLines(lines, size, 900, lineH, sy);
+    if (ink && ink.left >= SAFE && ink.right <= W - SAFE) { shopFit = { size, lines, lineH, sy }; shopInk = ink; break; }
+  }
+  if (!shopFit) {
+    const size = 30;
+    ctx.font = `900 ${size}px ${FONT}`;
+    const lines = wrapText(ctx, shop, MAXW).slice(0, 2);
+    const lineH = size * 1.24, sy = shopTop + size * 0.82;
+    shopFit = { size, lines, lineH, sy };
+    shopInk = inkOfLines(lines, size, 900, lineH, sy) || { left: SAFE, right: W - SAFE };
+  }
   ctx.fillStyle = pal.ink;
   ctx.font = `900 ${shopFit.size}px ${FONT}`;
-  const shopTop = 104;
-  shopFit.lines.forEach((ln, i) => ctx.fillText(ln, W / 2, shopTop + shopFit.size * 0.82 + i * shopFit.lineH));
-  const shopBottom = shopTop + shopFit.size * 0.82 + (shopFit.lines.length - 1) * shopFit.lineH;
+  shopFit.lines.forEach((ln, i) => ctx.fillText(ln, W / 2, shopFit.sy + i * shopFit.lineH));
+  const shopBottom = shopFit.sy + (shopFit.lines.length - 1) * shopFit.lineH;
 
-  // divider
-  const divY = shopBottom + 40;
+  const divY = shopBottom + 38;
   ctx.fillStyle = pal.accent;
-  roundRect(ctx, W / 2 - 70, divY, 140, 7, 4); ctx.fill();
+  roundRect(ctx, W / 2 - 66, divY, 132, 7, 4); ctx.fill();
 
-  // price + footer
   const priceText = (state.priceText || '').trim();
   const hasPrice = !!priceText;
   const footer = (state.phone || '').trim();
-  const footY = H - 78;
-  const priceH = hasPrice ? 148 : 0;
-  const priceTop = H - 128 - priceH;
-  const bodyTop = divY + 52;
-  const bodyBottom = hasPrice ? priceTop - 44 : (footer ? footY - 56 : H - 92);
+  const footY = H - 74;
+  const priceH = hasPrice ? 144 : 0;
+  const priceTop = H - 122 - priceH;
+  const bodyTop = divY + 48;
+  const bodyBottom = hasPrice ? priceTop - 40 : (footer ? footY - 52 : H - SAFE);
+  const areaH = Math.max(120, bodyBottom - bodyTop);
 
-  const bodyFit = fitText(ctx, body, {
-    maxWidth: MAXW, maxLines: 9, maxSize: 72, minSize: 32, weight: 700, lineRatio: 1.36,
-    areaH: Math.max(120, bodyBottom - bodyTop)
-  });
+  let bodyFit = null, bodyInk = null;
+  for (let size = 62; size >= 28; size -= 2) {
+    ctx.font = `700 ${size}px ${FONT}`;
+    const lines = wrapText(ctx, body, MAXW);
+    const lineH = size * 1.36;
+    if (lines.length > 9 || lines.length * lineH > areaH) continue;
+    const sy = bodyTop + Math.max(0, (areaH - lines.length * lineH) / 2) + size * 0.82;
+    const ink = inkOfLines(lines, size, 700, lineH, sy);
+    if (ink && ink.left >= SAFE && ink.right <= W - SAFE) { bodyFit = { size, lines, lineH, sy }; bodyInk = ink; break; }
+  }
+  if (!bodyFit) {
+    const size = 28;
+    ctx.font = `700 ${size}px ${FONT}`;
+    let lines = wrapText(ctx, body, MAXW);
+    const lineH = size * 1.36;
+    const cap = Math.max(1, Math.min(9, Math.floor(areaH / lineH)));
+    if (lines.length > cap) {
+      lines = lines.slice(0, cap);
+      let last = lines[cap - 1] + '…';
+      while (last.length > 2 && textW(ctx, last) > MAXW) last = last.slice(0, -2) + '…';
+      lines[cap - 1] = last;
+    }
+    const sy = bodyTop + Math.max(0, (areaH - lines.length * lineH) / 2) + size * 0.82;
+    bodyFit = { size, lines, lineH, sy };
+    bodyInk = inkOfLines(lines, size, 700, lineH, sy) || { left: SAFE, right: W - SAFE };
+  }
   ctx.fillStyle = pal.ink;
   ctx.font = `700 ${bodyFit.size}px ${FONT}`;
-  const blockH = bodyFit.lines.length * bodyFit.lineH;
-  const startY = bodyTop + Math.max(0, (bodyBottom - bodyTop - blockH) / 2) + bodyFit.size * 0.82;
-  bodyFit.lines.forEach((ln, i) => ctx.fillText(ln, W / 2, startY + i * bodyFit.lineH));
+  bodyFit.lines.forEach((ln, i) => ctx.fillText(ln, W / 2, bodyFit.sy + i * bodyFit.lineH));
 
+  let priceBox = null;
   if (hasPrice) {
-    let ps = 92;
+    let ps = 88;
     ctx.font = `900 ${ps}px ${FONT}`;
-    let tw = ctx.measureText(priceText).width;
-    while (tw > MAXW - 96 && ps > 34) { ps -= 2; ctx.font = `900 ${ps}px ${FONT}`; tw = ctx.measureText(priceText).width; }
-    const bh = ps + 64;
-    const bw = Math.min(MAXW, tw + 96);
+    let tw = textW(ctx, priceText);
+    while (tw > MAXW - 100 && ps > 32) { ps -= 2; ctx.font = `900 ${ps}px ${FONT}`; tw = textW(ctx, priceText); }
+    const bh = ps + 62;
+    const bw = Math.min(MAXW, tw + 100);
     const by = priceTop + (priceH - bh) / 2;
     ctx.fillStyle = pal.accent;
     roundRect(ctx, W / 2 - bw / 2, by, bw, bh, bh / 2); ctx.fill();
     ctx.fillStyle = pal.accentInk;
     ctx.textBaseline = 'middle';
-    ctx.fillText(priceText, W / 2, by + bh / 2 + 2, MAXW - 40);
+    ctx.fillText(priceText, W / 2, by + bh / 2 + 2, bw - 28);
     ctx.textBaseline = 'alphabetic';
+    priceBox = { left: Math.round(W / 2 - bw / 2), right: Math.round(W / 2 + bw / 2) };
   }
   if (footer) {
-    let fs = 36;
+    let fs = 34;
     ctx.font = `700 ${fs}px ${FONT}`;
-    let fw = ctx.measureText(footer).width;
-    while (fw > MAXW && fs > 22) { fs -= 2; ctx.font = `700 ${fs}px ${FONT}`; fw = ctx.measureText(footer).width; }
+    let fw = textW(ctx, footer);
+    while (fw > MAXW && fs > 22) { fs -= 2; ctx.font = `700 ${fs}px ${FONT}`; fw = textW(ctx, footer); }
     ctx.fillStyle = hexA(pal.ink, 0.92);
     ctx.fillText(footer, W / 2, footY, MAXW);
   }
-  window.__lastDraw = { shop, body, priceText, pal: pal.id, pat, bodySize: bodyFit.size, bodyLines: bodyFit.lines.length, shopSize: shopFit.size, shopLines: shopFit.lines.length };
+
+  const ink = {
+    left: Math.min(shopInk.left, bodyInk.left, priceBox ? priceBox.left : W),
+    right: Math.max(shopInk.right, bodyInk.right, priceBox ? priceBox.right : 0)
+  };
+  window.__lastDraw = {
+    shop, body, priceText, pal: pal.id, pat,
+    bodySize: bodyFit.size, bodyLines: bodyFit.lines.length,
+    shopSize: shopFit.size, shopLines: shopFit.lines.length,
+    ink, safe: { left: SAFE, right: W - SAFE },
+    inside: ink.left >= SAFE && ink.right <= W - SAFE
+  };
 }
 
 /* ===== state ===== */
@@ -490,6 +550,14 @@ function copyText(text, idx) {
   }
 }
 
+function priceInItem(item, pi) {
+  if (!pi.text) return false;
+  const it = toEn(item).replace(/[٬,]/g, '');
+  const num = (pi.text.match(/^[\d.]+/) || [])[0];
+  if (!num) return false;
+  return it.indexOf(num + ' جنيه') >= 0 || it.indexOf(num) >= 0 && /جنيه/.test(it);
+}
+
 /* ===== generate ===== */
 function gen(silent) {
   const shop = $('#shop').value.trim();
@@ -497,10 +565,11 @@ function gen(silent) {
   if (!shop) { if (!silent) { toast('اكتب اسم المحل الأول', true); $('#shop').focus(); } return false; }
   if (!item) { if (!silent) { toast('اكتب ' + TYPES[state.type].itemLabel + ' الأول', true); $('#item').focus(); } return false; }
   const pi = priceInfo($('#price').value);
+  const pp = pi.text && priceInItem(item, pi) ? '' : pi.phrase;
   state.shop = shop; state.item = item;
   state.phone = $('#phone').value.trim();
   state.priceText = pi.text;
-  state.posts = buildPosts({ type: state.type, shop, item, pp: pi.phrase, occ: state.occ });
+  state.posts = buildPosts({ type: state.type, shop, item, pp, occ: state.occ });
   state.sel = 0;
   renderPosts(state.posts);
   $('#outCard').hidden = false;
