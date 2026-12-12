@@ -586,7 +586,7 @@ function seed() {
   return {
     restaurant: {
       name: 'مطعم أبو طارق',
-      tag: 'مشويات وكشري على أصوله — من ١٩٨٧',
+      tag: 'مشويات وكشري على أصوله — من 1987',
       note: 'الأسعار بالجنيه المصري وقابلة للتغيير',
       currency: 'ج.م',
       logo: 'م'
@@ -647,7 +647,7 @@ function toast(msg) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(function () { t.classList.remove('on'); }, 2200);
 }
-/* أرقام عربية-هندية (٠١٢…) وفارسية (۰۱۲…) → أرقام عادية */
+/* أرقام عربية-هندية (012…) وفارسية (012…) → أرقام عادية */
 function arDigits(v) {
   return String(v === null || v === undefined ? '' : v)
     .replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); })
@@ -889,7 +889,7 @@ function itemSheet(id) {
     if (pv !== '') {
       price = parsePrice(pv);
       if (price === null) {
-        toast('السعر لازم يكون رقم — مثال: ٢٢٠ أو 65.5');
+        toast('السعر لازم يكون رقم — مثال: 220 أو 65.5');
         $('#sh-price').focus();
         return;
       }
