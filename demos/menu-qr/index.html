@@ -647,6 +647,20 @@ function toast(msg) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(function () { t.classList.remove('on'); }, 2200);
 }
+/* أرقام عربية-هندية (٠١٢…) وفارسية (۰۱۲…) → أرقام عادية */
+function arDigits(v) {
+  return String(v === null || v === undefined ? '' : v)
+    .replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); })
+    .replace(/[\u06F0-\u06F9]/g, function (d) { return String(d.charCodeAt(0) - 0x06F0); });
+}
+/* سعر صارم: بيرجع null لو فيه حروف أو سالب */
+function parsePrice(v) {
+  var s = arDigits(v).replace(/[\s,،٬]/g, '');
+  if (s === '') return null;
+  if (!/^\d+(\.\d+)?$/.test(s)) return null;
+  var n = Number(s);
+  return isFinite(n) ? n : null;
+}
 function money(n, cur) {
   if (n === null || n === undefined || n === '' || isNaN(Number(n))) return '';
   var num = Number(n);
@@ -838,7 +852,7 @@ function itemSheet(id) {
     '<div class="field"><label>اسم الصنف *</label><input type="text" id="sh-name" value="' + esc(it.name) + '" placeholder="مثال: كباب بلدي"></div>' +
     '<div class="two">' +
     '<div class="field"><label>القسم</label><select id="sh-sec">' + opts + '</select></div>' +
-    '<div class="field"><label>السعر (اختياري)</label><input type="number" id="sh-price" inputmode="decimal" step="0.5" min="0" value="' + (it.price === null || it.price === undefined ? '' : it.price) + '" placeholder="اتركه فاضي"></div>' +
+    '<div class="field"><label>السعر (اختياري)</label><input type="text" id="sh-price" inputmode="decimal" autocomplete="off" value="' + (it.price === null || it.price === undefined ? '' : it.price) + '" placeholder="اتركه فاضي"></div>' +
     '</div>' +
     '<div class="field"><label>وصف قصير</label><textarea id="sh-desc" placeholder="سطر أو اتنين عن الصنف">' + esc(it.desc) + '</textarea></div>' +
     '<div class="field"><label>وسوم</label><div class="row3">' +
@@ -871,8 +885,15 @@ function itemSheet(id) {
     var name = $('#sh-name').value.trim();
     if (!name) { toast('اكتب اسم الصنف الأول'); $('#sh-name').focus(); return; }
     var pv = $('#sh-price').value.trim();
-    var price = pv === '' ? null : Math.max(0, Number(pv));
-    if (pv !== '' && (isNaN(price))) { toast('السعر لازم يكون رقم'); return; }
+    var price = null;
+    if (pv !== '') {
+      price = parsePrice(pv);
+      if (price === null) {
+        toast('السعر لازم يكون رقم — مثال: ٢٢٠ أو 65.5');
+        $('#sh-price').focus();
+        return;
+      }
+    }
     var tags = $$('#sh input[data-tag]').filter(function (c) { return c.checked; }).map(function (c) { return c.dataset.tag; });
     var data = { name: name, sec: $('#sh-sec').value, desc: $('#sh-desc').value.trim(), price: price, tags: tags, sold: $('#sh-sold').checked, img: imgData };
     if (isNew) {
