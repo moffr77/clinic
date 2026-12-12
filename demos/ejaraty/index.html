@@ -16,7 +16,7 @@
 html,body{margin:0;padding:0}
 body{font-family:system-ui,-apple-system,"Noto Sans Arabic","Segoe UI",Tahoma,sans-serif;
   background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5;
-  padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  padding-bottom:calc(112px + env(safe-area-inset-bottom))}
 button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;background:none;color:inherit}
 input,select,textarea{font-family:inherit;font-size:16px;color:var(--ink)}
 h1,h2,h3,p{margin:0}
@@ -76,9 +76,10 @@ main{padding:11px 12px 0;max-width:520px;margin:0 auto}
 .ucard{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:10px 11px}
 .ucard.late{border-color:#f2c6c6}
 .ucard.vacant{border-color:var(--warn-l);background:linear-gradient(180deg,#fffdf8,#fff)}
-.uhead{display:flex;align-items:flex-start;gap:7px}
-.uname{font-size:14px;font-weight:800;flex:1;min-width:0;overflow-wrap:anywhere}
-.chip{font-size:10px;font-weight:700;padding:3px 7px;border-radius:999px;white-space:nowrap;flex:0 0 auto}
+.uhead{display:flex;align-items:flex-start;gap:7px;flex-wrap:wrap;row-gap:5px}
+.uflags{display:flex;gap:5px;flex-wrap:wrap;flex:0 1 auto}
+.uname{font-size:14px;font-weight:800;flex:1 1 150px;min-width:0;overflow-wrap:anywhere}
+.chip{font-size:10.5px;font-weight:700;padding:3px 7px;border-radius:999px;white-space:nowrap;flex:0 0 auto;max-width:100%}
 .chip.ok{background:var(--ok-s);color:var(--ok)}
 .chip.bad{background:var(--danger-s);color:var(--danger)}
 .chip.neutral{background:#eef1f0;color:#5b6a65}
@@ -233,6 +234,23 @@ var uid = function(){ return 'u' + Date.now().toString(36) + Math.random().toStr
 var esc = function(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){
   return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
 var num = function(v){ var n = parseFloat(String(v==null?'':v).replace(/[^\d.\-]/g,'')); return isFinite(n)?n:0; };
+/* أرقام عربية-هندية (٠١٢…) وفارسية (۰۱۲…) للعرض وللإدخال */
+var arDigits = function(v){ return String(v==null?'':v)
+  .replace(/[\u0660-\u0669]/g, function(d){ return String(d.charCodeAt(0)-0x0660); })
+  .replace(/[\u06F0-\u06F9]/g, function(d){ return String(d.charCodeAt(0)-0x06F0); }); };
+var ar = function(n){ return arDigits(String(n)).replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; }); };
+/* قارئ مبالغ صارم: بيرجع null لو فيه حروف أو أكتر من رقم عشري */
+var parseAmount = function(v){
+  var s = arDigits(String(v==null?'':v)).replace(/[\s,،٬]/g,'');
+  if(s === '') return null;
+  if(!/^-?\d+(\.\d+)?$/.test(s)) return null;
+  var n = Number(s);
+  return isFinite(n) ? n : null;
+};
+/* جمع عربي مبسّط: ١ مفرد، ٢ مثنى، ٣-١٠ جمع، ١١+ مفرد */
+var monthsWord = function(n){ return n === 1 ? 'شهر' : n === 2 ? 'شهرين' : ar(n) + ' ' + (n <= 10 ? 'شهور' : 'شهر'); };
+var daysWord = function(n){ return n === 1 ? 'يوم' : n === 2 ? 'يومين' : ar(n) + ' ' + (n <= 10 ? 'أيام' : 'يوم'); };
+var unitsPhrase = function(n){ return n === 1 ? 'وحدة واحدة' : n === 2 ? 'وحدتين' : ar(n) + ' ' + (n <= 10 ? 'وحدات' : 'وحدة'); };
 var fmt = function(n){
   n = Math.round((num(n) + Number.EPSILON) * 100) / 100;
   var s = (Math.abs(n) % 1 === 0) ? String(Math.abs(n)) : Math.abs(n).toFixed(2);
@@ -390,7 +408,7 @@ function waMessage(u, sel){
   var who = String(u.tenant||'').trim();
   var msg = 'السلام عليكم ' + who + '،\n';
   msg += 'تذكير ودّي بخصوص إيجار ' + u.name + '.\n';
-  msg += 'متأخر ' + ms.length + (ms.length === 1 ? ' شهر' : ' شهور') + ' (' + list + ')';
+  msg += 'متأخر ' + monthsWord(ms.length) + ' (' + list + ')';
   msg += ' بإجمالي ' + money(amt) + '.\n';
   msg += 'ياريت تحوّل المبلغ في أقرب وقت، ولو فيه أي ظرف قولّي ونظبطها. شكرًا ليك.';
   return msg;
@@ -411,7 +429,7 @@ function renderStats(){
     '<div class="stat ok"><div class="lbl">المحصّل</div><div class="val num">' + fmt(col) +
       '<small>ج.م</small></div></div>' +
     '<div class="stat ' + (arr>0?'bad':'') + '"><div class="lbl">متأخرات' +
-      (lateCount?' · '+lateCount:'') + '</div><div class="val num">' + fmt(arr) +
+      (lateCount?' · '+ar(lateCount):'') + '</div><div class="val num">' + fmt(arr) +
       '<small>ج.م</small></div></div>';
   var isCur = sel === todayMk();
   $('#monthLabel').innerHTML = mkLabel(sel) + '<small>' +
@@ -425,16 +443,16 @@ function renderIncreaseAlert(){
   box.hidden = false;
   var overdue = list.filter(function(u){ return increaseDays(u) < 0; }).length;
   $('#incHeadTxt').textContent = overdue
-    ? 'الزيادة السنوية مستحقة لـ ' + list.length + ' وحدة'
-    : 'الزيادة السنوية قربت لـ ' + list.length + ' وحدة';
+    ? 'الزيادة السنوية مستحقة لـ ' + unitsPhrase(list.length)
+    : 'الزيادة السنوية قربت لـ ' + unitsPhrase(list.length);
   $('#incMore').textContent = ui.incOpen ? 'إخفاء ›' : 'التفاصيل ›';
   box.classList.toggle('open', ui.incOpen);
   $('#incList').innerHTML = list.map(function(u){
     var d = increaseDays(u);
     var nx = nextIncrease(u);
     var when = d < 0
-      ? 'مستحقة من ' + (MONTHS_AR[nx.getMonth()] + ' ' + nx.getFullYear())
-      : (d === 0 ? 'النهاردة' : 'بعد ' + d + ' يوم');
+      ? 'مستحقة من ' + (MONTHS_AR[nx.getMonth()] + ' ' + ar(nx.getFullYear()))
+      : (d === 0 ? 'النهاردة' : 'بعد ' + daysWord(d));
     return '<li><div class="grow"><b>' + esc(u.name) + '</b>' +
       '<span>' + esc(u.tenant) + ' · ' + fmt(u.rent) + ' ج.م</span></div>' +
       '<button class="mini" data-raise="' + u.id + '">' + when + ' · زوّد</button></li>';
@@ -446,7 +464,7 @@ function cardStatus(u, sel){
   if(!isOccupied(u)) return { cls:'warn', txt:'فاضية' };
   if(isPaid(u, sel)) return { cls:'ok', txt:'مدفوع' };
   var l = lateMonths(u, sel).length;
-  if(l > 0) return { cls:'bad', txt:'متأخر ' + l + ' ش' };
+  if(l > 0) return { cls:'bad', txt:'متأخر ' + monthsWord(l) };
   if(chargeable(u, sel)) return { cls:'neutral', txt:'مستحق' };
   return { cls:'neutral', txt:'لسه مبدأش' };
 }
@@ -455,7 +473,8 @@ function incChip(u){
   var d = increaseDays(u);
   if(d === null) return '';
   if(d < 0) return '<span class="chip bad">الزيادة فاتت</span>';
-  if(d <= 60) return '<span class="chip warn">زيادة بعد ' + d + 'ي</span>';
+  if(d === 0) return '<span class="chip warn">الزيادة النهاردة</span>';
+  if(d <= 60) return '<span class="chip warn">زيادة بعد ' + daysWord(d) + '</span>';
   return '';
 }
 function viewUnits(){
@@ -467,7 +486,7 @@ function viewUnits(){
     var lateAmt = arrearsAmount(u, ui.month);
     var h = '<div class="ucard ' + cls + '" data-unit="' + u.id + '">' +
       '<div class="uhead"><div class="uname">' + esc(u.name) + '</div>' +
-      '<span class="chip ' + st.cls + '">' + st.txt + '</span>' + incChip(u) + '</div>' +
+      '<span class="uflags"><span class="chip ' + st.cls + '">' + st.txt + '</span>' + incChip(u) + '</span></div>' +
       '<div class="meta">' +
         (isOccupied(u)
           ? '<span class="t">' + esc(u.tenant) + '</span>'
@@ -490,7 +509,7 @@ function viewUnits(){
       h += '<div class="payrow"><button class="paybtn" data-edit="' + u.id + '">تسجيل مستأجر جديد</button>' +
         '<button class="iconbtn" data-edit="' + u.id + '" aria-label="تعديل">✎</button></div>';
       if(vm !== null) h += '<div class="hint">فاضية من ' + mkLabel(u.vacantSince) +
-        ' · ' + vm + ' شهر · خسارة تقديرية ' + money(vm * num(u.rent)) + '</div>';
+        ' · ' + monthsWord(vm) + ' · خسارة تقديرية ' + money(vm * num(u.rent)) + '</div>';
     }
     return h + '</div>';
   }).join('') + '</div>';
@@ -500,7 +519,7 @@ function viewLate(){
     .sort(function(a,b){ return arrearsAmount(b, ui.month) - arrearsAmount(a, ui.month); });
   if(!rows.length) return emptyState('تمام، مفيش متأخرات', 'كل الوحدات المؤجرة مدفوعة لحد ' + mkLabel(ui.month) + '.', '');
   var total = arrearsTotal(ui.month);
-  var h = '<div class="totalbar"><div class="tb-l">إجمالي المتأخرات · ' + rows.length + ' وحدة</div>' +
+  var h = '<div class="totalbar"><div class="tb-l">إجمالي المتأخرات · ' + ar(rows.length) + ' وحدة</div>' +
     '<div class="tb-v num" style="color:#b91c1c">' + money(total) + '</div></div><div class="list">';
   h += rows.map(function(u){
     var ms = lateMonths(u, ui.month);
@@ -508,11 +527,11 @@ function viewLate(){
     var hasPhone = !!waPhone(u.phone);
     return '<div class="ucard late" data-unit="' + u.id + '">' +
       '<div class="uhead"><div class="uname">' + esc(u.name) + '</div>' +
-        '<span class="chip bad">' + ms.length + (ms.length===1?' شهر':' شهور') + '</span></div>' +
+        '<span class="uflags"><span class="chip bad">' + monthsWord(ms.length) + '</span></span></div>' +
       '<div class="meta"><span class="t">' + esc(u.tenant) + '</span>' +
         '<span>' + (u.phone ? esc(u.phone) : 'مفيش رقم') + '</span></div>' +
       '<div class="amount num">' + money(amt) + '</div>' +
-      '<div class="subline">' + fmt(u.rent) + ' ج.م × ' + ms.length + ' شهر · من ' + mkLabel(ms[0]) + '</div>' +
+      '<div class="subline">' + fmt(u.rent) + ' ج.م × ' + monthsWord(ms.length) + ' · من ' + mkLabel(ms[0]) + '</div>' +
       '<div class="months">' + ms.slice(-6).map(function(m){
         return '<button class="mchip" data-paym="' + u.id + '|' + m + '">' + mkShort(m) + ' ✔</button>';
       }).join('') + (ms.length > 6 ? '<span class="mchip" style="border-style:solid;opacity:.7">+' + (ms.length-6) + '</span>' : '') +
@@ -535,11 +554,11 @@ function viewVacant(){
     var vm = vacantMonths(u);
     return '<div class="ucard vacant" data-unit="' + u.id + '">' +
       '<div class="uhead"><div class="uname">' + esc(u.name) + '</div>' +
-        '<span class="chip warn">فاضية</span></div>' +
+        '<span class="uflags"><span class="chip warn">فاضية</span></span></div>' +
       '<div class="meta"><span>إيجار <b>' + fmt(u.rent) + '</b><span class="cur">ج.م</span></span>' +
         (u.vacantSince ? '<span>فاضية من ' + mkLabel(u.vacantSince) + '</span>' : '') + '</div>' +
       '<div class="amount num" style="color:#b45309">' +
-        (vm === null ? '—' : vm + ' شهر') + '<small style="color:#6b7a75"> فاضية</small></div>' +
+        (vm === null ? '—' : monthsWord(vm)) + '<small style="color:#6b7a75"> فاضية</small></div>' +
       '<div class="subline">' + (vm ? 'خسارة تقديرية ' + money(vm * num(u.rent)) : 'حدّد تاريخ الفراغ') + '</div>' +
       '<div class="payrow"><button class="paybtn" data-edit="' + u.id + '">أجّرتها — سجّل المستأجر</button>' +
         '<button class="iconbtn" data-edit="' + u.id + '" aria-label="تعديل">✎</button></div>' +
@@ -563,10 +582,10 @@ function render(){
   });
   var lateCount = state.units.filter(function(u){ return lateMonths(u, ui.month).length > 0; }).length;
   var vacCount = state.units.filter(function(u){ return !isOccupied(u); }).length;
-  $('#cntUnits').textContent = state.units.length;
-  $('#cntLate').textContent = lateCount;
-  $('#cntVacant').textContent = vacCount;
-  $('#brandSub').textContent = state.units.length + ' وحدة · ' + (state.units.length - vacCount) + ' مؤجرة';
+  $('#cntUnits').textContent = ar(state.units.length);
+  $('#cntLate').textContent = ar(lateCount);
+  $('#cntVacant').textContent = ar(vacCount);
+  $('#brandSub').textContent = ar(state.units.length) + ' وحدة · ' + ar(state.units.length - vacCount) + ' مؤجرة';
 }
 
 /* ================= sheets ================= */
@@ -600,7 +619,7 @@ function openUnitForm(id){
     '<div class="field"><label>اسم / رقم الوحدة *</label>' +
       '<input id="fName" value="' + esc(u.name) + '" placeholder="مثال: شقة ٣ — الدور التاني"></div>' +
     '<div class="field"><label>الإيجار الشهري (ج.م)</label>' +
-      '<input id="fRent" type="number" inputmode="decimal" min="0" step="50" value="' + (u.rent===''?'':esc(u.rent)) + '" placeholder="0">' +
+      '<input id="fRent" type="text" inputmode="decimal" autocomplete="off" value="' + (u.rent===''?'':esc(u.rent)) + '" placeholder="0">' +
       '<div class="fh">سيبها ٠ لو الوحدة مش بتأجر (مخزن مثلًا)</div></div>' +
     '<div class="field"><label>المستأجر</label>' +
       '<input id="fTenant" value="' + esc(u.tenant) + '" placeholder="سيبها فاضية لو الوحدة فاضية">' +
@@ -627,6 +646,8 @@ function openUnitForm(id){
     (isNew ? '' : '<div class="actions"><button class="btn danger" id="btnDelUnit">امسح الوحدة</button></div>')
   );
   $('#btnSaveUnit').addEventListener('click', function(){ saveUnit(id); });
+  var rentEl = $('#fRent');
+  if(rentEl) rentEl.addEventListener('input', function(){ var e = $('#formErr'); if(e) e.hidden = true; });
   var del = $('#btnDelUnit');
   if(del) del.addEventListener('click', function(){
     if(!confirm('تأكيد مسح الوحدة وكل علامات الدفع بتاعتها؟')) return;
@@ -641,11 +662,17 @@ function saveUnit(id){
   var rentRaw = $('#fRent').value.trim();
   var err = $('#formErr');
   if(!name){ err.hidden = false; err.textContent = 'اكتب اسم أو رقم الوحدة.'; return; }
-  if(rentRaw !== '' && (num(rentRaw) < 0 || !isFinite(Number(rentRaw)))){
-    err.hidden = false; err.textContent = 'الإيجار لازم يكون رقم صفر أو أكتر.'; return; }
+  var rentVal = rentRaw === '' ? 0 : parseAmount(rentRaw);
+  if(rentVal === null){
+    err.hidden = false;
+    err.textContent = 'الإيجار لازم يكون أرقام بس من غير حروف — مثال: ٤٥٠٠ أو 4500.';
+    $('#fRent').focus(); return; }
+  if(rentVal < 0){
+    err.hidden = false; err.textContent = 'الإيجار مينفعش يكون بالسالب — اكتب صفر أو أكتر.';
+    $('#fRent').focus(); return; }
   var data = {
     name: name,
-    rent: rentRaw === '' ? 0 : Math.round(num(rentRaw) * 100) / 100,
+    rent: Math.round(rentVal * 100) / 100,
     tenant: $('#fTenant').value.trim(),
     phone: $('#fPhone').value.trim(),
     startDate: $('#fStart').value,
