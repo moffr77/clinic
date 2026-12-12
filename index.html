@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#0f766e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>لوحة العيادة</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Cpath d='M32 18v28M18 32h28' fill='none' stroke='%23fff' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
   :root{
     --bg:#f4f6f8; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0;
@@ -190,6 +191,14 @@
   .danger-zone .hint{font-size:11.5px;color:var(--muted);text-align:center;margin:0 0 8px}
   .btn-danger{background:#fff5f5;border-color:#fca5a5;color:#b91c1c;font-weight:700}
   .btn-danger:active{background:#fee2e2}
+
+  /* demo */
+  .demo-card{border:1px dashed #94a3b8;background:#f8fafc;margin-bottom:10px}
+  .demo-card .dt{font-weight:700;font-size:14.5px;margin-bottom:2px}
+  .demo-card p{margin:2px 0 10px}
+  .demo-strip{display:flex;gap:8px;align-items:center;justify-content:space-between;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:10px;padding:8px 10px;font-size:12px;line-height:1.45;margin-bottom:10px}
+  .demo-strip span{flex:1}
+  .demo-strip button{border:1px solid #fdba74;background:#fff;color:#9a3412;font-family:inherit;font-size:12px;font-weight:700;border-radius:9px;padding:7px 9px;white-space:nowrap;min-height:34px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -283,6 +292,86 @@ function load(){
   }catch(e){
     db = {patients:[], appts:[], payments:[]};
   }
+}
+
+/* ================= demo data ================= */
+function hasDemo(){
+  return db.patients.some(function(p){return p.demo;})
+    || db.appts.some(function(a){return a.demo;})
+    || db.payments.some(function(x){return x.demo;});
+}
+function dbEmpty(){ return !db.patients.length && !db.appts.length && !db.payments.length; }
+
+function demoBoxHTML(){
+  if(hasDemo()){
+    return '<div class="demo-strip"><span>دي بيانات تجريبية للعرض. امسحها قبل ما تسجل مرضى حقيقيين.</span>'
+      + '<button data-act="demo:clear">امسح البيانات التجريبية</button></div>';
+  }
+  if(dbEmpty()){
+    return '<div class="card demo-card">'
+      + '<div class="dt">عرض سريع</div>'
+      + '<p class="small muted">الصفحة فاضية لأن مفيش مرضى لسه. حمّل بيانات تجريبية للعرض تشوف الشكل شغال، وبعدين امسحها وابدأ بمرضاك.</p>'
+      + '<button class="btn btn-brand btn-block" data-act="demo:load">حمّل بيانات تجريبية للعرض</button>'
+      + '</div>';
+  }
+  return '';
+}
+
+function seedDemo(){
+  if(!dbEmpty()){ toast('فيه بيانات مسجلة بالفعل. امسحها الأول لو عايز تحمّل بيانات العرض.'); return; }
+  var t=todayISO(), now=new Date().toISOString();
+  var people=[
+    ['dp1','محمود عبد الرحمن','01012345678',45,'ضغط مزمن، بيتابع كل شهر'],
+    ['dp2','سارة إبراهيم','01123456789',32,'حساسية من البنسلين'],
+    ['dp3','أحمد فتحي','01234567890',58,''],
+    ['dp4','منى سيد','01098765432',27,''],
+    ['dp5','خالد شعبان','01555667788',39,'سكر نوع تاني'],
+    ['dp6','هدى مصطفى','01011223344',61,'متابعة بعد عملية الركبة'],
+    ['dp7','يوسف علي','01199887766',9,'الطفل مع والده أحمد علي']
+  ];
+  people.forEach(function(r){
+    db.patients.push({id:r[0], name:r[1], phone:r[2], age:r[3], notes:r[4], demo:true, createdAt:now});
+  });
+  function ap(id,pid,date,time,type,price,status,diag){
+    db.appts.push({id:id, patientId:pid, date:date, time:time, type:type, price:price,
+      status:status, diagnosis:diag||'', demo:true, createdAt:now});
+  }
+  function pay(id,pid,apptId,amount,date){
+    db.payments.push({id:id, patientId:pid, apptId:apptId||null, amount:amount, date:date, demo:true, createdAt:now});
+  }
+  ap('da1','dp1',t,'09:30','كشف',200,'done','متابعة ضغط — 130/85، كمّل نفس الدوا');
+  ap('da2','dp2',t,'10:00','كشف',200,'done','التهاب حلق حاد — روشتة ٥ أيام ومضاد حيوي');
+  ap('da3','dp5',t,'11:00','متابعة',100,'in','سكر صايم 145 — تعديل الجرعة');
+  ap('da4','dp4',t,'12:30','كشف',200,'waiting','');
+  ap('da5','dp7',t,'17:00','كشف',200,'waiting','');
+  ap('da6','dp3',addDays(t,-1),'18:00','كشف',200,'done','نزلة معوية — محلول معالجة الجفاف');
+  ap('da7','dp6',addDays(t,-2),'10:30','متابعة',100,'done','متابعة الركبة — تحسّن ملحوظ، كمّل العلاج الطبيعي');
+  ap('da8','dp1',addDays(t,-3),'09:00','متابعة',100,'done','الضغط متظبط — قياس 125/80');
+  ap('da9','dp2',addDays(t,1),'11:30','متابعة',100,'waiting','');
+  ap('da10','dp3',addDays(t,2),'16:00','كشف',200,'waiting','');
+  ap('da11','dp6',addDays(t,4),'12:00','متابعة',100,'waiting','');
+  pay('dpay1','dp1','da1',200,t);
+  pay('dpay2','dp2','da2',150,t);
+  pay('dpay3','dp5','da3',100,t);
+  pay('dpay4','dp4','da4',200,t);
+  pay('dpay5','dp3','da6',200,addDays(t,-1));
+  pay('dpay6','dp1','da8',100,addDays(t,-3));
+  pay('dpay7','dp6','da7',100,addDays(t,-2));
+  save();
+  ui.view='today'; ui.pid=null; ui.editPid=null; ui.modal=null; ui.search=''; ui.apptDate=null;
+  render();
+  toast('تم تحميل بيانات العرض');
+}
+
+function clearDemo(){
+  db.patients=db.patients.filter(function(p){return !p.demo;});
+  db.appts=db.appts.filter(function(a){return !a.demo;});
+  db.payments=db.payments.filter(function(x){return !x.demo;});
+  save();
+  ui.modal=null; ui.pid=null; ui.editPid=null; ui.apptDate=null;
+  if(ui.view==='patient'||ui.view==='patient-form') ui.view='today';
+  render();
+  toast('تم مسح البيانات التجريبية');
 }
 
 /* ================= lookups / money ================= */
@@ -418,6 +507,7 @@ function viewToday(){
     +   '<div class="stat money"><b>'+money(inc)+'</b><span>دخل اليوم</span></div>'
     + '</div>'
     + (storageOK ? '' : '<div class="err" style="margin-bottom:8px">المتصفح ده مانع الحفظ التلقائي، فالبيانات هتضيع لو قفلت الصفحة. افتح الملف من Chrome أو Safari عادي.</div>')
+    + demoBoxHTML()
     + '<div class="sec-head"><h2>مواعيد النهاردة بالترتيب</h2>'
     +   '<button class="btn btn-sm btn-brand" data-act="appt:new">+ حجز موعد</button></div>'
     + body
@@ -502,7 +592,7 @@ function viewPatientForm(){
     + '<label>التليفون'
     +   '<input id="p-phone" class="inp" type="tel" inputmode="tel" placeholder="01xxxxxxxxx" value="'+esc(p?p.phone:'')+'"></label>'
     + '<label>السن'
-    +   '<input id="p-age" class="inp" type="number" inputmode="numeric" min="0" max="120" placeholder="مثال: 34" value="'+esc(p&&p.age!==null&&p.age!==undefined?p.age:'')+'"></label>'
+    +   '<input id="p-age" class="inp" type="text" inputmode="numeric" autocomplete="off" maxlength="3" placeholder="مثال: 34" value="'+esc(p&&p.age!==null&&p.age!==undefined?p.age:'')+'"></label>'
     + '<label>ملاحظات'
     +   '<textarea id="p-notes" class="inp" rows="3" placeholder="حساسية، أمراض مزمنة، أي حاجة مهمة">'+esc(p?p.notes:'')+'</textarea></label>'
     + '<div id="form-patient-error" class="err" hidden></div>'
@@ -531,9 +621,19 @@ function submitPatient(form){
   if(phoneRaw && digits.length<8) return showErr('form-patient-error','رقم التليفون مش مظبوط. اكتب أرقام بس (٨ أرقام على الأقل) أو سيب الخانة فاضية.');
   var age=null;
   if(ageRaw!==''){
-    age=Number(ageRaw);
-    if(!isFinite(age)||age<0||age>120) return showErr('form-patient-error','السن لازم يكون رقم من 0 لـ 120.');
-    age=Math.round(age);
+    var ageDigits=ageRaw
+      .replace(/[\u0660-\u0669]/g,function(d){return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d));})
+      .replace(/[\u06F0-\u06F9]/g,function(d){return String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d));})
+      .trim();
+    if(!/^[0-9]+$/.test(ageDigits)){
+      $('#p-age').focus();
+      return showErr('form-patient-error','السن لازم يكون رقم صحيح بالعدّ من غير حروف ولا كسور. اكتب مثلاً 34.');
+    }
+    age=Number(ageDigits);
+    if(age<0||age>120){
+      $('#p-age').focus();
+      return showErr('form-patient-error','السن لازم يكون بين 0 و 120 سنة.');
+    }
   }
 
   if(ui.editPid && patient(ui.editPid)){
@@ -776,6 +876,7 @@ function viewMoney(){
     +   '<button class="btn btn-block" data-act="export:money">تصدير الفلوس CSV</button>'
     +   '<p class="small muted" style="margin:8px 0 0">الملفات بتفتح في Excel، وبتنزل على الجهاز اللي فاتح الصفحة.</p>'
     + '</div>'
+    + demoBoxHTML()
     + '<div class="foot"><button data-act="reset:all">تصفير كل البيانات (ديمو)</button></div>'
     + '</main>';
 }
@@ -971,6 +1072,8 @@ document.addEventListener('click', function(e){
     toast('تم تصدير الفلوس');
     return;
   }
+  if(act==='demo:load'){ seedDemo(); return; }
+  if(act==='demo:clear'){ clearDemo(); return; }
   if(act==='reset:all'){
     ui.modal={type:'confirm', title:'تصفير البيانات؟',
       body:'كل المرضى والمواعيد والفلوس هتتمسح من المتصفح. الخطوة دي مش بترجع.',
