@@ -330,7 +330,7 @@ body:not([data-view="shop"]) .top{padding-bottom:14px}
 
 <!-- ============ CHECKOUT ============ -->
 <section id="v-checkout" class="hidden">
-  <div class="page-head"><h1>بيانات الطلب</h1><span class="count">خطوة ٢ من ٢</span></div>
+  <div class="page-head"><h1>بيانات الطلب</h1><span class="count">خطوة 2 من 2</span></div>
   <div class="form">
     <div class="field" id="fld-name">
       <label for="f-name">الاسم</label>
@@ -340,7 +340,7 @@ body:not([data-view="shop"]) .top{padding-bottom:14px}
     <div class="field" id="fld-phone">
       <label for="f-phone">رقم الموبايل (واتساب)</label>
       <input class="inp" id="f-phone" type="tel" inputmode="tel" placeholder="01xxxxxxxxx" autocomplete="tel" dir="ltr" style="text-align:right">
-      <div class="errmsg">اكتب رقم موبايل مصري صح (١١ رقم بيبدأ بـ ٠١)</div>
+      <div class="errmsg">اكتب رقم موبايل مصري صح (11 رقم بيبدأ بـ 01)</div>
     </div>
     <div class="field" id="fld-addr">
       <label for="f-addr">العنوان بالتفصيل</label>
@@ -446,7 +446,7 @@ body:not([data-view="shop"]) .top{padding-bottom:14px}
     <h2 id="sheetTitle">منتج جديد</h2>
     <div class="field">
       <label for="pf-name">اسم المنتج</label>
-      <input class="inp" id="pf-name" type="text" placeholder="مثال: زيت عافية ١ لتر">
+      <input class="inp" id="pf-name" type="text" placeholder="مثال: زيت عافية 1 لتر">
     </div>
     <div class="two">
       <div class="field">
@@ -536,13 +536,13 @@ const STATUS_ORDER=['new','contacted','ready','done','cancel'];
 
 function seedProducts(){
   return [
-    {id:'p1',name:'زيت عافية ١ لتر',price:78,cat:'بقالة',stock:10,icon:'bottle',tone:0,img:''},
-    {id:'p2',name:'سكر ١ كيلو',price:42,cat:'بقالة',stock:24,icon:'pack',tone:1,img:''},
-    {id:'p3',name:'أرز مصري ١ كيلو',price:36,cat:'بقالة',stock:16,icon:'rice',tone:3,img:''},
-    {id:'p4',name:'شاي العروسة ٢٥٠ جم',price:55,cat:'مشروبات',stock:7,icon:'cup',tone:4,img:''},
-    {id:'p5',name:'صابون سائل ٥٠٠ مل',price:32,cat:'منظفات',stock:0,icon:'soap',tone:2,img:''},
-    {id:'p6',name:'جبنة رومي ٢٥٠ جم',price:95,cat:'ألبان',stock:5,icon:'cheese',tone:6,img:''},
-    {id:'p7',name:'عيش فينو ٥ قطع',price:10,cat:'مخبوزات',stock:30,icon:'bread',tone:1,img:''}
+    {id:'p1',name:'زيت عافية 1 لتر',price:78,cat:'بقالة',stock:10,icon:'bottle',tone:0,img:''},
+    {id:'p2',name:'سكر 1 كيلو',price:42,cat:'بقالة',stock:24,icon:'pack',tone:1,img:''},
+    {id:'p3',name:'أرز مصري 1 كيلو',price:36,cat:'بقالة',stock:16,icon:'rice',tone:3,img:''},
+    {id:'p4',name:'شاي العروسة 250 جم',price:55,cat:'مشروبات',stock:7,icon:'cup',tone:4,img:''},
+    {id:'p5',name:'صابون سائل 500 مل',price:32,cat:'منظفات',stock:0,icon:'soap',tone:2,img:''},
+    {id:'p6',name:'جبنة رومي 250 جم',price:95,cat:'ألبان',stock:5,icon:'cheese',tone:6,img:''},
+    {id:'p7',name:'عيش فينو 5 قطع',price:10,cat:'مخبوزات',stock:30,icon:'bread',tone:1,img:''}
   ];
 }
 function freshDb(){
@@ -669,7 +669,7 @@ function setQty(pid,val){
   const p=getP(pid), it=db.cart.find(i=>i.pid===pid);
   if(!p||!it) return;
   let n=Math.floor(Number(val));
-  if(!isFinite(n)||n<1){ n=1; toast('الكمية أقل حاجة ١'); }
+  if(!isFinite(n)||n<1){ n=1; toast('الكمية أقل حاجة 1'); }
   if(n>p.stock){ n=p.stock; toast('المتاح '+p.stock+' بس'); }
   it.qty=n; save(); render();
 }
@@ -825,7 +825,7 @@ function exportCsv(){
   if(!db.orders.length){ toast('مفيش طلبات تتصدر'); return; }
   const rows=[['رقم الطلب','التاريخ','الاسم','التليفون','العنوان','الدفع','الحالة','الأصناف','الإجمالي']];
   db.orders.forEach(o=>{
-    rows.push([o.no,new Date(o.at).toLocaleString('ar-EG'),o.name,o.phone,o.addr,o.pay,STATUS[o.status].label,
+    rows.push([o.no,new Date(o.at).toLocaleString('ar-EG-u-nu-latn'),o.name,o.phone,o.addr,o.pay,STATUS[o.status].label,
       o.items.map(i=>i.qty+'× '+i.name).join(' | '),o.total]);
   });
   const csv='\uFEFF'+rows.map(r=>r.map(c=>'"'+String(c==null?'':c).replace(/"/g,'""')+'"').join(',')).join('\r\n');
@@ -915,7 +915,7 @@ document.addEventListener('click',function(ev){
   }
   if(el.dataset.dec){
     const it=db.cart.find(i=>i.pid===el.dataset.dec);
-    if(it){ if(it.qty<=1) toast('الكمية أقل حاجة ١ · امسحه لو مش عايزه'); else setQty(it.pid,it.qty-1); }
+    if(it){ if(it.qty<=1) toast('الكمية أقل حاجة 1 · امسحه لو مش عايزه'); else setQty(it.pid,it.qty-1); }
     return;
   }
   if(el.dataset.rm){ removeItem(el.dataset.rm); return; }
