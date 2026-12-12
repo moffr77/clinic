@@ -427,7 +427,7 @@ body:not([data-view="shop"]) .top{padding-bottom:14px}
       </div>
       <div class="field">
         <label for="s-phone">رقم واتساب المحل (بكود الدولة)</label>
-        <input class="inp" id="s-phone" type="tel" dir="ltr" style="text-align:right" placeholder="201029098053">
+        <input class="inp" id="s-phone" type="tel" dir="ltr" style="text-align:right" placeholder="201000000000">
         <div class="errmsg" id="s-phone-err">اكتب الرقم بكود الدولة، مثال 201012345678</div>
       </div>
       <button class="cta" id="saveSettings" style="width:100%;margin:4px 0 0">حفظ الإعدادات</button>
@@ -528,7 +528,7 @@ function tile(iconKey,tone){
 
 /* ================= state ================= */
 const KEY='shop16.v1';
-const DEFAULT_SETTINGS={store:'متجر الحي',sub:'بقالة ومنظفات · توصيل للمنزل',phone:'201029098053'};
+const DEFAULT_SETTINGS={store:'متجر الحي',sub:'بقالة ومنظفات · توصيل للمنزل',phone:'201000000000'};
 const STATUS={
   new:{label:'جديد'}, contacted:{label:'تم التواصل'}, ready:{label:'اتجهز'}, done:{label:'اتسلم'}, cancel:{label:'ملغي'}
 };
@@ -561,7 +561,7 @@ function load(){
   db.orders=Array.isArray(db.orders)?db.orders:[];
   db.cart=Array.isArray(db.cart)?db.cart:[];
   const savedPhone=String(db.settings.phone||'').replace(/\D/g,'');
-  if(/^(?:(?:00)?20|0)1000000000$/.test(savedPhone)||savedPhone==='201024862346'){
+  if(/^(?:(?:00)?20|0)1000000000$/.test(savedPhone)||savedPhone==='201000000000'){
     db.settings.phone=DEFAULT_SETTINGS.phone;
     save();
   }
@@ -788,7 +788,7 @@ function renderOrders(){
   $('#ordersEmpty').classList.toggle('hidden',db.orders.length>0);
   $('#ordersList').innerHTML=db.orders.map(o=>{
     const d=new Date(o.at);
-    const when=d.toLocaleDateString('ar-EG',{day:'numeric',month:'short'})+' · '+d.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});
+    const when=d.toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'short'})+' · '+d.toLocaleTimeString('ar-EG-u-nu-latn',{hour:'2-digit',minute:'2-digit'});
     return '<div class="ocard">'+
       '<div class="ohead"><span class="num">#'+o.no+'</span><span class="pill '+o.status+'">'+STATUS[o.status].label+'</span><time>'+when+'</time></div>'+
       '<div class="ocust">'+esc(o.name)+' <span class="ph">'+esc(o.phone)+'</span></div>'+
