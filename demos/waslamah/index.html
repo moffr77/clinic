@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070709">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="واسلاماه — مواقيت الصلاة، أذكار، مسبحة، اتجاه القبلة وقارئ قرآن. تعمل بالكامل بدون إنترنت.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23070709'/%3E%3Cpath d='M22 21.5A8 8 0 1 1 12 8.5a6.6 6.6 0 0 0 10 13Z' fill='none' stroke='%23d9b46a' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E">
+<title>واسلاماه</title>
+<link rel="stylesheet" href="assets/fonts/naskh.css">
+<link rel="stylesheet" href="assets/fonts/kufi.css">
+<link rel="stylesheet" href="assets/fonts/kufi-sb.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M20.4 14.9A8.7 8.7 0 1 1 9.1 3.6a7.1 7.1 0 0 0 11.3 11.3Z"/>
+        <path d="m17.4 2.6.66 1.74 1.74.66-1.74.66-.66 1.74-.66-1.74-1.74-.66 1.74-.66Z" fill="currentColor" stroke="none"/>
+      </svg>
+      <h1 class="gold-text">واسلاماه</h1>
+    </div>
+    <div class="top-date"><b id="hijriTop">—</b><span id="gregTop">—</span></div>
+  </header>
+
+  <main>
+    <!-- ============ الصلاة ============ -->
+    <section class="view on" id="v-prayer">
+      <div class="card hero">
+        <div class="hero-row">
+          <span class="hero-label">الصلاة القادمة</span>
+          <span class="hero-pill" id="heroPill">—</span>
+        </div>
+        <div class="next-name gold-text" id="nextName">—</div>
+        <div class="cd" id="cd" aria-live="off" dir="ltr">
+          <span class="u"><span class="n" id="cdH" dir="ltr">٠</span><i>ساعة</i></span>
+          <span class="c">:</span>
+          <span class="u"><span class="n" id="cdM" dir="ltr">٠٠</span><i>دقيقة</i></span>
+          <span class="c">:</span>
+          <span class="u"><span class="n" id="cdS" dir="ltr">٠٠</span><i>ثانية</i></span>
+        </div>
+        <div class="cd-cap" id="cdCap">—</div>
+        <div class="prog"><i id="progFill"></i></div>
+        <div class="hero-foot">
+          <div class="loc">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>
+            <span id="locLabel">—</span>
+          </div>
+          <button class="btn-ghost" id="geoBtn" type="button">موقعي الحالي</button>
+        </div>
+      </div>
+
+      <div class="sec-title">مواقيت اليوم</div>
+      <div class="card times" id="times"></div>
+      <p class="note" id="methodNote">—</p>
+    </section>
+
+    <!-- ============ الأذكار ============ -->
+    <section class="view" id="v-adhkar">
+      <div class="seg" id="seg">
+        <button type="button" data-p="morning" class="on">الصباح</button>
+        <button type="button" data-p="evening">المساء</button>
+        <button type="button" data-p="sleep">النوم</button>
+      </div>
+      <div class="adh-head">
+        <span>خلصت <b id="adhDone">٠</b> من <b id="adhTotal">٠</b></span>
+        <button class="btn-ghost" type="button" id="adhResetAll">تصفير القسم</button>
+      </div>
+      <div id="adhList"></div>
+    </section>
+
+    <!-- ============ القرآن ============ -->
+    <section class="view" id="v-quran">
+      <div id="quranList"></div>
+      <div id="quranReader" style="display:none"></div>
+    </section>
+
+    <!-- ============ القبلة ============ -->
+    <section class="view" id="v-qibla">
+      <div class="qibla-wrap">
+        <div class="compass">
+          <div class="rose" id="rose">
+            <svg viewBox="0 0 268 268" id="roseSvg" aria-hidden="true"></svg>
+            <div class="kaaba-wrap" id="kaabaWrap">
+              <div class="kaaba" id="kaabaMark">
+                <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
+                  <rect x="5" y="7" width="22" height="20" rx="2" fill="#101014" stroke="#d9b46a" stroke-width="1.3"/>
+                  <rect x="5" y="13.5" width="22" height="4" fill="#d9b46a" opacity=".85"/>
+                  <rect x="13.5" y="21" width="5" height="6" fill="#d9b46a" opacity=".55"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+          <div class="needle-top" aria-hidden="true"></div>
+          <div class="q-center">
+            <div class="q-deg gold-text" id="qDeg">—</div>
+            <div class="q-cap">درجة من الشمال</div>
+          </div>
+        </div>
+        <div class="q-status" id="qStatus">—</div>
+        <div class="q-facts">
+          <div class="card fact"><div class="v gold-text" id="factDeg">—</div><div class="k">زاوية القبلة</div></div>
+          <div class="card fact"><div class="v gold-text" id="factDist">—</div><div class="k">المسافة إلى الكعبة</div></div>
+        </div>
+        <div class="card steps">
+          <div class="step"><b>١</b><span>امسك التليفون أفقي وابعد عن أي حديد أو مغناطيس.</span></div>
+          <div class="step"><b>٢</b><span>لو البوصلة شغّالة: لف لحد ما علامة الكعبة تيجي قصاد السهم اللي فوق.</span></div>
+          <div class="step"><b>٣</b><span>لو الحساس مش متاح: خُد الزاوية اللي فوق وحطها على بوصلة عادية من الشمال.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ المسبحة ============ -->
+    <section class="view" id="v-tasbih">
+      <div class="tas">
+        <div class="tas-ring">
+          <svg viewBox="0 0 250 250" id="beads" aria-hidden="true"></svg>
+          <button class="tas-btn" id="tasBtn" type="button">
+            <span class="tas-num gold-text" id="tasNum">0</span>
+            <span class="tas-of" id="tasOf">من 33</span>
+          </button>
+        </div>
+        <div class="chips" id="tasChips">
+          <button class="chip on" type="button" data-t="33">33</button>
+          <button class="chip" type="button" data-t="99">99</button>
+          <button class="chip" type="button" data-t="100">100</button>
+          <button class="chip" type="button" data-t="0">بلا حد</button>
+        </div>
+        <div class="tas-stats">
+          <div class="card fact"><div class="v gold-text" id="tasRounds">0</div><div class="k">الدورات</div></div>
+          <div class="card fact"><div class="v gold-text" id="tasTotal">0</div><div class="k">إجمالي التسبيح</div></div>
+        </div>
+        <div class="tas-actions">
+          <button type="button" id="tasReset">تصفير</button>
+          <button type="button" id="tasVibe">اهتزاز: مفعّل</button>
+        </div>
+        <p class="tas-hint">«سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ»</p>
+        <p class="tas-saved-note">العدّاد بيتحفظ تلقائيًا على جهازك</p>
+      </div>
+    </section>
+  </main>
+
+  <nav>
+    <button type="button" data-go="prayer" class="on">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20.4h16"/><path d="M6.4 20.4v-6c0-2.7 2.5-4.6 5.6-4.6s5.6 1.9 5.6 4.6v6"/><path d="M12 9.8V6.9"/><path d="M10.1 20.4v-3.1a1.9 1.9 0 0 1 3.8 0v3.1"/></svg>
+      <span>الصلاة</span>
+    </button>
+    <button type="button" data-go="adhkar">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.6" y="4.2" width="14.8" height="15.6" rx="2.6"/><path d="M8.2 9.2h7.6M8.2 12.4h7.6M8.2 15.6h4.6"/></svg>
+      <span>أذكار</span>
+    </button>
+    <button type="button" data-go="quran">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h6.2c1 0 1.8.8 1.8 1.8V20c0-1-.8-1.8-1.8-1.8H4Z"/><path d="M20 5.5h-6.2c-1 0-1.8.8-1.8 1.8V20c0-1 .8-1.8 1.8-1.8H20Z"/></svg>
+      <span>قرآن</span>
+    </button>
+    <button type="button" data-go="qibla">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.2"/><path d="M12 4.8 14.5 12 12 19.2 9.5 12Z" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.1" fill="#070709" stroke="none"/></svg>
+      <span>قبلة</span>
+    </button>
+    <button type="button" data-go="tasbih">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12.4" r="7.2" stroke-dasharray="1.6 3.2"/><circle cx="12" cy="3.6" r="1.5" fill="currentColor" stroke="none"/><path d="M12 19.8v1.6"/></svg>
+      <span>مسبحة</span>
+    </button>
+  </nav>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
