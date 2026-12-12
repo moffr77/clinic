@@ -234,11 +234,12 @@ var uid = function(){ return 'u' + Date.now().toString(36) + Math.random().toStr
 var esc = function(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){
   return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
 var num = function(v){ var n = parseFloat(String(v==null?'':v).replace(/[^\d.\-]/g,'')); return isFinite(n)?n:0; };
-/* أرقام عربية-هندية (٠١٢…) وفارسية (۰۱۲…) للعرض وللإدخال */
+/* أرقام عربية-هندية (012…) وفارسية (012…) للعرض وللإدخال */
 var arDigits = function(v){ return String(v==null?'':v)
   .replace(/[\u0660-\u0669]/g, function(d){ return String(d.charCodeAt(0)-0x0660); })
   .replace(/[\u06F0-\u06F9]/g, function(d){ return String(d.charCodeAt(0)-0x06F0); }); };
-var ar = function(n){ return arDigits(String(n)).replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; }); };
+/* كل الأرقام المعروضة لاتينية: 5 العربية بتتقري صفر على الموبايل */
+var ar = function(n){ return String(n); };
 /* قارئ مبالغ صارم: بيرجع null لو فيه حروف أو أكتر من رقم عشري */
 var parseAmount = function(v){
   var s = arDigits(String(v==null?'':v)).replace(/[\s,،٬]/g,'');
@@ -247,7 +248,7 @@ var parseAmount = function(v){
   var n = Number(s);
   return isFinite(n) ? n : null;
 };
-/* جمع عربي مبسّط: ١ مفرد، ٢ مثنى، ٣-١٠ جمع، ١١+ مفرد */
+/* جمع عربي مبسّط: 1 مفرد، 2 مثنى، 3-10 جمع، 11+ مفرد */
 var monthsWord = function(n){ return n === 1 ? 'شهر' : n === 2 ? 'شهرين' : ar(n) + ' ' + (n <= 10 ? 'شهور' : 'شهر'); };
 var daysWord = function(n){ return n === 1 ? 'يوم' : n === 2 ? 'يومين' : ar(n) + ' ' + (n <= 10 ? 'أيام' : 'يوم'); };
 var unitsPhrase = function(n){ return n === 1 ? 'وحدة واحدة' : n === 2 ? 'وحدتين' : ar(n) + ' ' + (n <= 10 ? 'وحدات' : 'وحدة'); };
@@ -259,7 +260,7 @@ var fmt = function(n){
 var money = function(n){ return fmt(n) + ' ج.م'; };
 
 function todayMk(){ var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth()+1); }
-/* مهلة ٥ أيام في أول الشهر قبل ما نعتبره متأخر */
+/* مهلة 5 أيام في أول الشهر قبل ما نعتبره متأخر */
 function isLateMonth(mk){
   var cur = todayMk();
   if(mk < cur) return true;
@@ -371,13 +372,13 @@ function needsIncrease(u, within){
 function demoData(){
   var cur = todayMk();
   var units = [
-    { id: 'u1', name: 'شقة ١ — الدور الأول', rent: 4500, tenant: 'أحمد مصطفى',
+    { id: 'u1', name: 'شقة 1 — الدور الأول', rent: 4500, tenant: 'أحمد مصطفى',
       phone: '01001234567', startDate: '2023-03-01', lastIncrease: '2025-03-01', vacantSince: '', notes: '', since: addMk(cur,-4) },
-    { id: 'u2', name: 'شقة ٢ — الدور الأول', rent: 3800, tenant: 'منى عبد الرحمن',
+    { id: 'u2', name: 'شقة 2 — الدور الأول', rent: 3800, tenant: 'منى عبد الرحمن',
       phone: '01122334455', startDate: '2024-01-15', lastIncrease: addMk(cur, -11) + '-20', vacantSince: '', notes: '', since: addMk(cur,-4) },
     { id: 'u3', name: 'محل تجاري — الأرضي', rent: 9000, tenant: 'كافيه النور',
       phone: '01233445566', startDate: '2022-09-01', lastIncrease: '2025-01-01', vacantSince: '', notes: '', since: addMk(cur,-4) },
-    { id: 'u4', name: 'شقة ٣ — الدور التاني', rent: 4000, tenant: '',
+    { id: 'u4', name: 'شقة 3 — الدور التاني', rent: 4000, tenant: '',
       phone: '', startDate: '2021-06-01', lastIncrease: '2025-06-01', vacantSince: addMk(cur, -3) + '-01', notes: '', since: addMk(cur,-4) }
   ];
   var pay = { u1:{}, u2:{}, u3:{} };
@@ -617,10 +618,10 @@ function openUnitForm(id){
       '<button data-close="1" aria-label="قفل">✕</button></div>' +
     '<div class="err" id="formErr" hidden></div>' +
     '<div class="field"><label>اسم / رقم الوحدة *</label>' +
-      '<input id="fName" value="' + esc(u.name) + '" placeholder="مثال: شقة ٣ — الدور التاني"></div>' +
+      '<input id="fName" value="' + esc(u.name) + '" placeholder="مثال: شقة 3 — الدور التاني"></div>' +
     '<div class="field"><label>الإيجار الشهري (ج.م)</label>' +
       '<input id="fRent" type="text" inputmode="decimal" autocomplete="off" value="' + (u.rent===''?'':esc(u.rent)) + '" placeholder="0">' +
-      '<div class="fh">سيبها ٠ لو الوحدة مش بتأجر (مخزن مثلًا)</div></div>' +
+      '<div class="fh">سيبها 0 لو الوحدة مش بتأجر (مخزن مثلًا)</div></div>' +
     '<div class="field"><label>المستأجر</label>' +
       '<input id="fTenant" value="' + esc(u.tenant) + '" placeholder="سيبها فاضية لو الوحدة فاضية">' +
       '<div class="fh">لو فاضية، الوحدة تتحسب في تبويب «الفاضية»</div></div>' +
@@ -665,7 +666,7 @@ function saveUnit(id){
   var rentVal = rentRaw === '' ? 0 : parseAmount(rentRaw);
   if(rentVal === null){
     err.hidden = false;
-    err.textContent = 'الإيجار لازم يكون أرقام بس من غير حروف — مثال: ٤٥٠٠ أو 4500.';
+    err.textContent = 'الإيجار لازم يكون أرقام بس من غير حروف — مثال: 4500.';
     $('#fRent').focus(); return; }
   if(rentVal < 0){
     err.hidden = false; err.textContent = 'الإيجار مينفعش يكون بالسالب — اكتب صفر أو أكتر.';
@@ -772,7 +773,7 @@ function csvText(){
   rows.push(['إجمالي المتوقع للشهر', expectedFor(sel)]);
   rows.push(['المحصّل للشهر', collectedFor(sel)]);
   rows.push(['إجمالي المتأخرات', arrearsTotal(sel)]);
-  rows.push(['تاريخ التصدير', new Date().toLocaleString('ar-EG')]);
+  rows.push(['تاريخ التصدير', new Date().toLocaleString('ar-EG-u-nu-latn')]);
   return '\ufeff' + rows.map(function(r){ return r.map(csvCell).join(','); }).join('\r\n');
 }
 function exportCsv(){
@@ -803,7 +804,7 @@ function openMenu(){
   );
   $('#btnCsv').addEventListener('click', function(){ exportCsv(); });
   $('#btnDemo').addEventListener('click', function(){
-    if(!confirm('ده هيمسح البيانات الحالية ويحط ٤ وحدات تجريبية. تكمل؟')) return;
+    if(!confirm('ده هيمسح البيانات الحالية ويحط 4 وحدات تجريبية. تكمل؟')) return;
     state = demoData(); save(); closeSheet(); render(); toast('رجعت البيانات التجريبية');
   });
   $('#btnWipe').addEventListener('click', function(){
