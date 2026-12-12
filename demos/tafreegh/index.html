@@ -140,7 +140,9 @@
   .actions button:active{transform:scale(.98)}
   .actions .primary{background:var(--accent);border-color:var(--accent);color:#04231d}
   .actions .danger{color:#ff9aa4}
-  .actions button[disabled]{opacity:.42;cursor:not-allowed}
+  .actions button[disabled]{opacity:.34;cursor:not-allowed;filter:grayscale(1);pointer-events:none}
+  .acts-hint{margin:8px 0 0;font-size:11.5px;line-height:1.6;color:var(--muted);text-align:center}
+  .acts-hint[hidden]{display:none}
   /* ===== ملاحظات ===== */
   .notes{
     background:transparent;border:1px solid var(--line);border-radius:var(--radius);
@@ -209,6 +211,7 @@
       <button id="paraBtn" type="button">رتّب لفقرات</button>
       <button id="clearBtn" class="danger" type="button">امسح</button>
     </div>
+    <p class="acts-hint" id="actsHint">الأزرار دي بتشتغل لما يبقى فيه نص — سجّل من المايك أو اكتب في الخانة الأول.</p>
   </section>
 
   <!-- حدود حقيقية -->
@@ -323,6 +326,8 @@
     dlBtn.disabled = empty;
     paraBtn.disabled = empty;
     clearBtn.disabled = empty;
+    var hint = document.getElementById("actsHint");
+    if(hint) hint.hidden = !empty;
   }
 
   function afterChange(){
@@ -738,6 +743,17 @@
   });
 
   ta.addEventListener("input", afterChange);
+
+  // لمسة على الأزرار وهي مقفولة: قول للمستخدم ليه
+  var actionsEl = copyBtn.parentNode;
+  if(actionsEl){
+    actionsEl.addEventListener("click", function(e){
+      if(e.target && e.target.closest && e.target.closest("button:not([disabled])")) return;
+      if(!ta.value.trim()){
+        toast("لسه مفيش نص — سجّل من المايك أو اكتب في الخانة، وبعدها الأزرار هتشتغل");
+      }
+    }, true);
+  }
 
   // إيقاف التحويل لما الصفحة تتقفل
   window.addEventListener("pagehide", function(){ st.wantRec = false; });
