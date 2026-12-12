@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0E3B2E">
+<title>زيتون | أكل بيتي مصري</title>
+<meta name="description" content="مطعم زيتون - أكل بيتي مصري بطعم زمان. اطلب على واتساب أو اتصل بينا.">
+<script>
+/* =====================================================================
+   ★★★  عدّل من هنا وبس  ★★★
+   كل النصوص والأسعار والرقم والسوشيال بتتغير من البلوك ده.
+   متلمسش أي حاجة تحت السطر اللي مكتوب عليه "نهاية التعديل".
+   أي نص بتكتبه بين علامتين تنصيص "زي كده" ، ولو عايز تكتب " جوه النص
+   اكتبها كده: \"  ، وبعد كل سطر في القايمة حط فاصلة ,
+   ===================================================================== */
+var CONFIG = {
+
+  /* ---------- ١) اسم المحل وشعاره ---------- */
+  name: "زيتون",                       // اسم المحل زي ما يظهر في أول الصفحة وفي الفوتر
+  nameLatin: "ZAYTOUN KITCHEN",        // سطر صغير تحت الاسم (تقدر تسيبه فاضي "")
+  kicker: "مطعم بيتي · القاهرة",        // الشريط الصغير فوق العنوان
+
+  /* ---------- ٢) العنوان الرئيسي والوصف (سطرين) ---------- */
+  headline: "أكل بيتي مصري",           // أول جزء من العنوان الكبير
+  headlineAccent: "بطعم زمان",          // الجزء اللي بلون دهبي في نفس العنوان
+  lead: "بنطبخ كل يوم بمكونات طازة من السوق، وبنسلّم لحد باب البيت.",
+  facts: [                             // ٣ معلومات قصيرة تحت الأزرار (تقدر تزود أو تشيل)
+    "توصيل خلال ٤٥ دقيقة",
+    "تقييم ٤.٩ من ٥",
+    "بنطبخ من سنة ٢٠١٢"
+  ],
+
+  /* ---------- ٣) رقم التليفون والواتساب ---------- */
+  phoneDisplay: "0100 000 0000",       // رقم مؤقت للديمو — غيّره لرقم المحل الحقيقي
+  phoneIntl: "+201000000000",          // نفس الرقم بالكود الدولي وبدون مسافات (مهم جدًا)
+  whatsappText: "أهلاً زيتون 👋 عايز أطلب من المنيو",
+  orderLabel: "اطلب على واتساب",
+  callLabel: "اتصل بينا",
+
+  /* ---------- ٤) قسم "ليه أنا" (٣ نقاط) ---------- */
+  why: {
+    kicker: "ليه زيتون",
+    title: "تلات أسباب تخليك تطلب مننا",
+    sub: "مش أكل وبس، ده بيت مفتوح على طول.",
+    items: [
+      { icon: "leaf",  title: "مكونات طازة يوميًا", text: "بنشتري الخضار واللحمة كل يوم الصبح، ومفيش حاجة بتتخزن من يوم ليوم." },
+      { icon: "fire",  title: "طبخ على نار هادية",  text: "الطبيخ بياخد وقته، عشان الطعم يطلع زي ما انت متعوّد من بيتنا." },
+      { icon: "clock", title: "توصيل سريع وسخن",    text: "الأوردر بيطلع من المطبخ على طول، وبيوصلك في حدود ٤٥ دقيقة." }
+    ]
+  },
+
+  /* ---------- ٥) المنيو / الخدمات والأسعار ---------- */
+  menu: {
+    kicker: "المنيو",
+    title: "أشهر أطباقنا",
+    sub: "أسعار بالجنيه المصري، والمنيو بيتغيّر حسب الموسم.",
+    note: "الأسعار لا تشمل التوصيل. أقل أوردر ١٥٠ جنيه.",
+    items: [
+      { name: "كفتة مشوية",     desc: "لحمة بلدي مفرومة مع بقدونس وبصل، مع أرز أبيض وسلطة", price: "٢٢٠ ج.م" },
+      { name: "ملوخية بالدجاج", desc: "ملوخية خضرا مقطعة بالسكينة، دجاج بلدي، وأرز مصري",  price: "١٩٥ ج.م" },
+      { name: "محشي ورق عنب",   desc: "ورق عنب محشي أرز وبهارات، ١٢ قطعة مع زبادي",        price: "١٦٠ ج.م" },
+      { name: "مسقعة باللحمة",  desc: "باذنجان مشوي مع صلصة طماطم و لحم مفروم",            price: "١٤٠ ج.م" },
+      { name: "فطير مشلتت",     desc: "فطير بلدي بالسمن البلدي، يكفي شخصين",              price: "١٢٠ ج.م" },
+      { name: "أم علي",         desc: "باللبن والمكسرات، الطبق يكفي شخصين",                price: "٩٥ ج.م" }
+    ]
+  },
+
+  /* ---------- ٦) آراء العملاء ---------- */
+  reviews: {
+    kicker: "آراء العملاء",
+    title: "الناس بتقول إيه",
+    items: [
+      { name: "منى س.",  meta: "طلبت ٣ مرات", stars: 5, text: "الأكل طعمه زي طعم بيت ست الوالدة بالظبط، والتوصيل جه سخن وفي وقته." },
+      { name: "أحمد ك.", meta: "عميل دائم",   stars: 5, text: "الكفتة أحسن حاجة جربتها في المنطقة، والكمية كويسة على السعر." },
+      { name: "سارة م.", meta: "أوردر عائلي", stars: 4, text: "المحشي تحفة، بس نفسي يبقى فيه حجم أكبر للعزومات. غير كده كله تمام." }
+    ]
+  },
+
+  /* ---------- ٧) أوقات العمل والعنوان والخريطة ---------- */
+  visit: {
+    kicker: "تعالى زورنا",
+    title: "أوقات العمل والعنوان",
+    hoursTitle: "أوقات العمل",
+    hours: [
+      { days: "السبت – الخميس", time: "من ١٢ ظهرًا إلى ١ ص", dayIdx: [6,0,1,2,3,4] },
+      { days: "الجمعة",          time: "من ٢ عصرًا إلى ١ ص",  dayIdx: [5] }
+    ],
+    hoursNote: "آخر أوردر قبل القفل بنص ساعة.",
+    addrTitle: "العنوان",
+    address: "٧ شارع الجيش، أمام مسجد النور، المنصورة، الدقهلية",
+    addressNote: "الدور الأرضي · يوجد موقف سيارات",
+    mapUrl: "https://maps.google.com/?q=7+El+Geish+Street+Mansoura+Egypt",
+    mapLabel: "افتح الموقع على الخريطة"
+  },
+
+  /* ---------- ٨) السوشيال ميديا ---------- */
+  social: {
+    kicker: "تابعنا",
+    title: "شوف الجديد أول بأول",
+    links: [
+      { icon: "instagram", name: "إنستجرام", url: "https://instagram.com/zaytoun" },
+      { icon: "facebook",  name: "فيسبوك",   url: "https://facebook.com/zaytoun" },
+      { icon: "tiktok",    name: "تيك توك",  url: "https://tiktok.com/@zaytoun" },
+      { icon: "whatsapp",  name: "واتساب",   url: "WHATSAPP" }   // سيبها WHATSAPP عشان تاخد رقم المحل تلقائي
+    ]
+  },
+
+  /* ---------- ٩) الفوتر ---------- */
+  footer: {
+    about: "مطعم زيتون · أكل بيتي مصري بيتباع بالسعر الحقيقي، ومطبخنا مفتوح قدامك.",
+    copy: "© ٢٠٢٦ زيتون. كل الحقوق محفوظة."
+  }
+};
+/* ================== نهاية التعديل ================== */
+</script>
+<style>
+/* ============ 1) الأساس والألوان ============ */
+:root{
+  --cream:#FBF8F1;
+  --ink:#15231D;
+  --muted:#65746C;
+  --green:#0E3B2E;
+  --green2:#16523E;
+  --gold:#C9A227;
+  --gold-soft:#EADFB8;
+  --card:#FFFFFF;
+  --line:rgba(21,35,29,.10);
+  --r:20px;
+  --shadow:0 10px 30px rgba(14,59,46,.08);
+  --font:"Noto Kufi Arabic","Noto Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{
+  margin:0;background:var(--cream);color:var(--ink);
+  font-family:var(--font);font-size:16px;line-height:1.85;
+  overflow-x:hidden;
+}
+img,svg{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,h4,p,ul,ol,figure,blockquote{margin:0}
+ul,ol{padding:0;list-style:none}
+button{font-family:inherit}
+.wrap{width:100%;max-width:1080px;margin:0 auto;padding:0 18px}
+.num{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ============ 2) الهيدر / الهيرو ============ */
+.hero{
+  position:relative;overflow:hidden;color:#F7F2E5;
+  background:
+    radial-gradient(120% 85% at 88% -12%, #1E6B4E 0%, rgba(30,107,78,0) 55%),
+    radial-gradient(90% 70% at 0% 100%, #0B2F25 0%, rgba(11,47,37,0) 60%),
+    linear-gradient(160deg,#124A38 0%, #0E3B2E 55%, #0A2A21 100%);
+  padding:20px 0 40px;
+  border-bottom-left-radius:34px;border-bottom-right-radius:34px;
+}
+.hero::before{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.45;
+  background-image:radial-gradient(rgba(201,162,39,.30) 1.1px, transparent 1.1px);
+  background-size:24px 24px;
+}
+.hero > *{position:relative}
+.brand{display:flex;align-items:center;gap:12px;padding:6px 0 26px}
+.logo{
+  width:52px;height:52px;flex:0 0 52px;border-radius:16px;
+  background:linear-gradient(160deg,rgba(201,162,39,.22),rgba(201,162,39,.06));
+  border:1px solid rgba(201,162,39,.55);
+  display:grid;place-items:center;
+}
+.logo svg{width:30px;height:30px}
+.brand-txt{display:flex;flex-direction:column;line-height:1.3}
+.brand-name{font-size:19px;font-weight:700;letter-spacing:.2px}
+.brand-sub{font-size:11.5px;color:var(--gold-soft);letter-spacing:.6px}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:11.5px;letter-spacing:1.4px;color:var(--gold-soft);
+  border:1px solid rgba(201,162,39,.35);border-radius:999px;
+  padding:5px 12px;margin-bottom:16px;background:rgba(201,162,39,.08);
+}
+.hero h1{
+  font-size:clamp(27px,7.4vw,46px);line-height:1.42;font-weight:700;
+  letter-spacing:-.2px;margin-bottom:14px;text-wrap:balance;
+}
+.hero h1 em{font-style:normal;color:var(--gold-soft)}
+.hero .lead{font-size:15.5px;line-height:1.9;color:rgba(247,242,229,.82);max-width:34ch}
+.cta-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  min-height:54px;padding:0 20px;border-radius:15px;
+  font-size:15.5px;font-weight:700;letter-spacing:.1px;
+  border:1px solid transparent;transition:transform .18s ease, box-shadow .18s ease, background .18s ease;
+  flex:1 1 auto;min-width:150px;
+}
+.btn svg{width:19px;height:19px;flex:0 0 19px}
+.btn-wa{background:#1FA855;color:#fff;box-shadow:0 8px 20px rgba(31,168,85,.28)}
+.btn-wa:hover{background:#1B9449}
+.btn-call{background:rgba(255,255,255,.06);color:#F7F2E5;border-color:rgba(247,242,229,.34)}
+.btn-call:hover{background:rgba(255,255,255,.13)}
+.btn:active{transform:translateY(1px) scale(.995)}
+.hero-facts{
+  display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:24px;
+  font-size:12.5px;color:rgba(247,242,229,.75);
+}
+.hero-facts li{display:flex;align-items:center;gap:6px}
+.hero-facts li::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--gold);flex:0 0 5px}
+
+/* ============ 3) الأقسام العامة ============ */
+.sec{padding:44px 0 4px}
+.sec-head{margin-bottom:22px}
+.sec-head .kicker{
+  display:inline-block;font-size:11.5px;letter-spacing:2px;color:#8A7320;
+  font-weight:700;margin-bottom:8px;
+}
+.sec-head h2{font-size:clamp(21px,5.6vw,30px);line-height:1.5;font-weight:700}
+.sec-head p{color:var(--muted);font-size:14px;margin-top:6px;max-width:46ch}
+.rule{width:54px;height:3px;border-radius:2px;background:linear-gradient(90deg,var(--gold),#E3CE85);margin:12px 0 0}
+
+/* ============ 4) ليه أنا ============ */
+.why-grid{display:grid;gap:12px}
+.why-card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  padding:18px 16px;box-shadow:var(--shadow);display:flex;gap:14px;align-items:flex-start;
+}
+.why-ico{
+  flex:0 0 44px;width:44px;height:44px;border-radius:13px;display:grid;place-items:center;
+  background:linear-gradient(160deg,#F0EAD6,#FBF8F1);border:1px solid rgba(201,162,39,.35);
+}
+.why-ico svg{width:22px;height:22px;stroke:#8A7320}
+.why-card h3{font-size:15.5px;font-weight:700;margin-bottom:3px}
+.why-card p{font-size:13.5px;color:var(--muted);line-height:1.75}
+
+/* ============ 5) المنيو ============ */
+.menu-card{
+  background:var(--card);border:1px solid var(--line);border-radius:24px;
+  box-shadow:var(--shadow);padding:6px 16px;overflow:hidden;
+}
+.menu-item{display:flex;gap:12px;align-items:baseline;padding:14px 0;border-bottom:1px dashed var(--line)}
+.menu-item:last-child{border-bottom:0}
+.mi-main{min-width:0;flex:1 1 auto}
+.mi-name{font-size:15px;font-weight:700;line-height:1.6}
+.mi-desc{font-size:12.5px;color:var(--muted);line-height:1.7;margin-top:2px}
+.mi-price{
+  flex:0 0 auto;font-size:14.5px;font-weight:700;color:var(--green);
+  background:#F3F7F2;border:1px solid rgba(14,59,46,.12);
+  border-radius:11px;padding:4px 11px;white-space:nowrap;
+}
+.menu-note{
+  display:flex;gap:8px;align-items:center;margin-top:14px;
+  font-size:12px;color:var(--muted);
+}
+.menu-note svg{width:15px;height:15px;flex:0 0 15px;stroke:#8A7320}
+
+/* ============ 6) آراء العملاء ============ */
+.rev-grid{display:grid;gap:12px}
+.rev-card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  padding:18px 16px;box-shadow:var(--shadow);position:relative;
+}
+.rev-quote{font-size:34px;line-height:1;color:var(--gold-soft);position:absolute;inset-inline-end:16px;top:10px}
+.rev-stars{color:var(--gold);font-size:14px;letter-spacing:2px;margin-bottom:6px}
+.rev-text{font-size:14px;line-height:1.9}
+.rev-who{display:flex;align-items:center;gap:9px;margin-top:14px}
+.rev-av{
+  width:34px;height:34px;flex:0 0 34px;border-radius:50%;display:grid;place-items:center;
+  background:var(--green);color:#F7F2E5;font-size:13px;font-weight:700;
+}
+.rev-name{font-size:13px;font-weight:700;line-height:1.4}
+.rev-meta{font-size:11.5px;color:var(--muted)}
+
+/* ============ 7) أوقات العمل والعنوان والخريطة ============ */
+.visit-grid{display:grid;gap:12px}
+.visit-card{
+  background:var(--card);border:1px solid var(--line);border-radius:24px;
+  padding:18px 16px;box-shadow:var(--shadow);
+}
+.visit-card h3{font-size:15px;font-weight:700;display:flex;align-items:center;gap:9px;margin-bottom:12px}
+.visit-card h3 svg{width:19px;height:19px;stroke:#8A7320;flex:0 0 19px}
+.hours-row{display:flex;justify-content:space-between;gap:12px;font-size:13.5px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.hours-row:last-child{border-bottom:0}
+.hours-row span:last-child{color:var(--muted);white-space:nowrap}
+.hours-row.now span:first-child{color:var(--green);font-weight:700}
+.today{font-style:normal;font-size:10.5px;font-weight:700;background:#E3EFE6;color:#1B6B45;border-radius:999px;padding:1px 8px;margin-inline-start:6px;vertical-align:middle}
+.addr{font-size:14px;line-height:1.9;color:var(--ink)}
+.addr small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+.map-box{
+  display:block;position:relative;border-radius:18px;overflow:hidden;
+  border:1px solid var(--line);margin-top:12px;background:#EAF0EA;
+}
+.map-box svg{width:100%;height:auto}
+.map-pin{
+  position:absolute;left:50%;top:50%;margin:-19px 0 0 -19px;
+  width:38px;height:38px;border-radius:50% 50% 50% 0;rotate:-45deg;
+  background:var(--green);border:3px solid #fff;box-shadow:0 6px 14px rgba(0,0,0,.25);
+  display:grid;place-items:center;
+}
+.map-pin svg{width:16px;height:16px;rotate:45deg}
+.map-btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;
+  min-height:46px;border-radius:13px;background:#F3F7F2;border:1px solid rgba(14,59,46,.14);
+  font-size:13.5px;font-weight:700;color:var(--green);
+}
+.map-btn svg{width:16px;height:16px;stroke:var(--green)}
+
+/* ============ 8) السوشيال + الفوتر ============ */
+.social{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.soc{
+  display:flex;align-items:center;gap:9px;min-height:46px;padding:0 16px;
+  border-radius:13px;background:var(--card);border:1px solid var(--line);
+  font-size:13px;font-weight:700;box-shadow:0 4px 14px rgba(14,59,46,.05);
+}
+.soc svg{width:18px;height:18px;flex:0 0 18px}
+footer{
+  margin-top:44px;background:var(--green);color:rgba(247,242,229,.8);
+  border-top-left-radius:30px;border-top-right-radius:30px;padding:30px 0 26px;
+}
+footer .f-brand{display:flex;align-items:center;gap:10px;color:#F7F2E5;margin-bottom:12px}
+footer .f-brand .logo{width:42px;height:42px;flex:0 0 42px;border-radius:12px}
+footer .f-brand .logo svg{width:24px;height:24px}
+footer p{font-size:12.5px;line-height:1.9}
+footer .f-links{display:flex;flex-wrap:wrap;gap:14px;margin-top:16px;font-size:12.5px}
+footer .f-links a{border-bottom:1px solid rgba(201,162,39,.4);padding-bottom:1px}
+footer .f-copy{margin-top:18px;padding-top:14px;border-top:1px solid rgba(247,242,229,.14);font-size:11.5px;color:rgba(247,242,229,.55)}
+
+/* ============ 9) شريط سفلي ثابت (موبايل) ============ */
+.bar{
+  position:fixed;inset-inline:0;bottom:0;z-index:40;display:none;gap:8px;
+  padding:9px 12px calc(9px + env(safe-area-inset-bottom));
+  background:rgba(251,248,241,.93);backdrop-filter:blur(10px);
+  border-top:1px solid var(--line);
+}
+.bar .btn{min-height:50px;font-size:14px;min-width:0;border-radius:13px;white-space:nowrap;padding:0 12px;flex:1 1 0}
+.bar .btn-wa{flex:1.25 1 0}
+.bar .btn-call{background:#fff;color:var(--green);border-color:rgba(14,59,46,.18)}
+.bar .btn-call:hover{background:#F3F7F2}
+.bar .btn-wa{box-shadow:0 6px 16px rgba(31,168,85,.25)}
+
+/* ============ 10) حركة خفيفة عند التمرير ============ */
+.js .reveal{opacity:0;transform:translateY(18px);transition:opacity .65s ease,transform .7s cubic-bezier(.2,.7,.3,1)}
+.js .reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .js .reveal{opacity:1;transform:none;transition:none}
+}
+
+/* ============ 11) الشاشات الأكبر ============ */
+.hero-deco{display:none}
+@media (min-width:760px){
+  .hero .hero-deco{
+    display:block;position:absolute;left:10px;top:50%;transform:translateY(-50%);
+    width:380px;height:380px;opacity:.18;pointer-events:none;
+  }
+}
+@media (min-width:620px){
+  .why-grid{grid-template-columns:repeat(3,1fr)}
+  .rev-grid{grid-template-columns:repeat(3,1fr)}
+  .visit-grid{grid-template-columns:1fr 1fr}
+  .cta-row .btn{flex:0 0 auto}
+}
+@media (min-width:900px){
+  .hero{padding:26px 0 56px}
+  .sec{padding:60px 0 8px}
+  .wrap{padding:0 28px}
+}
+@media (max-width:619px){
+  .bar{display:flex}
+  body{padding-bottom:78px}
+}
+</style>
+</head>
+<body>
+<noscript><p style="padding:16px;background:#FBE9E7;color:#8B2E1E;font-family:sans-serif">لازم تفعّل الجافاسكريبت في المتصفح عشان الصفحة تشتغل.</p></noscript>
+<header class="hero"><div class="wrap" id="hero"></div></header>
+<main id="main"></main>
+<footer id="footer"></footer>
+<div class="bar" id="bar"></div>
+
+<script>
+(function () {
+  "use strict";
+  var C = CONFIG;
+
+  /* ===== أدوات صغيرة ===== */
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function digits(s) { return String(s).replace(/[^\d]/g, ""); }
+  function telHref() { return "tel:" + String(C.phoneIntl).replace(/[^\d+]/g, ""); }
+  function waHref() {
+    return "https://wa.me/" + digits(C.phoneIntl) + "?text=" + encodeURIComponent(C.whatsappText);
+  }
+  function socialHref(u) { return String(u).toUpperCase() === "WHATSAPP" ? waHref() : u; }
+
+  /* ===== الأيقونات (SVG داخلي، مفيش تحميل من النت) ===== */
+  function svg(path) {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" ' +
+      'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + "</svg>";
+  }
+  var ICONS = {
+    leaf: svg('<path d="M11 20A7 7 0 0 1 4 13C4 8 9 4 19 4c0 10-4 14-9 15Z"/><path d="M4 21c2-6 6-9 11-11"/>'),
+    fire: svg('<path d="M12 3c3 4 6 6 6 10a6 6 0 0 1-12 0c0-2 1-3.5 2-5"/><path d="M12 21a2.5 2.5 0 0 0 2.5-2.5c0-1.7-2.5-3.5-2.5-3.5s-2.5 1.8-2.5 3.5A2.5 2.5 0 0 0 12 21Z"/>'),
+    clock: svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
+    pin: svg('<path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/>'),
+    wa: svg('<path d="M20.5 11.7a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.4-4.3A8.5 8.5 0 1 1 20.5 11.7Z"/><path d="M9 9.2c0 3 2.4 5.4 5.4 5.4.6 0 1-.5 1-1l-1.6-.9-1 .8c-1-.4-1.9-1.3-2.3-2.3l.8-1L10.4 8c-.6 0-1.1.4-1.1 1Z"/>'),
+    phone: svg('<path d="M6.5 3.5h3l1.4 3.6-2 1.4a11 11 0 0 0 5.6 5.6l1.4-2 3.6 1.4v3a2 2 0 0 1-2.2 2A15.5 15.5 0 0 1 4.5 5.7a2 2 0 0 1 2-2.2Z"/>'),
+    external: svg('<path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M18 14v4.5A1.5 1.5 0 0 1 16.5 20h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/>'),
+    info: svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><path d="M12 8.2h.01"/>'),
+    instagram: svg('<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="3.7"/><path d="M16.9 7.1h.01"/>'),
+    facebook: svg('<path d="M15 3.5h-2.4A4.1 4.1 0 0 0 8.5 7.6v3H6v3.2h2.5v6.7h3.3v-6.7h2.6l.6-3.2h-3.2V8a1 1 0 0 1 1-1H15Z"/>'),
+    tiktok: svg('<path d="M9.5 20.5a3.5 3.5 0 1 0 3.5-3.5V4c.9 2.4 2.6 3.6 5 3.8"/>'),
+    whatsapp: svg('<path d="M20.5 11.7a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.4-4.3A8.5 8.5 0 1 1 20.5 11.7Z"/><path d="M9 9.2c0 3 2.4 5.4 5.4 5.4.6 0 1-.5 1-1l-1.6-.9-1 .8c-1-.4-1.9-1.3-2.3-2.3l.8-1L10.4 8c-.6 0-1.1.4-1.1 1Z"/>')
+  };
+
+  /* ===== أزرار الواتساب والاتصال (مصدر واحد للينكات) ===== */
+  function btnWa(where) {
+    return '<a class="btn btn-wa" data-cta="whatsapp-' + where + '" href="' + waHref() + '"' +
+      ' target="_blank" rel="noopener" aria-label="' + esc(C.orderLabel) + ' على الرقم ' + esc(C.phoneDisplay) + '">' +
+      ICONS.wa + "<span>" + esc(C.orderLabel) + "</span></a>";
+  }
+  function btnCall(where) {
+    return '<a class="btn btn-call" data-cta="call-' + where + '" href="' + telHref() + '"' +
+      ' aria-label="' + esc(C.callLabel) + ' ' + esc(C.phoneDisplay) + '">' +
+      ICONS.phone + "<span>" + esc(C.callLabel) + "</span></a>";
+  }
+  function head(kicker, title, sub) {
+    return '<div class="sec-head reveal"><span class="kicker">' + esc(kicker) + "</span>" +
+      "<h2>" + esc(title) + "</h2>" + (sub ? "<p>" + esc(sub) + "</p>" : "") +
+      '<div class="rule"></div></div>';
+  }
+
+  /* ===== الهيدر ===== */
+  var DECO = '<div class="hero-deco" aria-hidden="true">' +
+    '<svg viewBox="0 0 400 400" fill="none" stroke="#EADFB8" stroke-width="1.3">' +
+    '<circle cx="200" cy="200" r="160"/><circle cx="200" cy="200" r="120" stroke-dasharray="2 9"/>' +
+    '<circle cx="200" cy="200" r="80" opacity=".7"/>' +
+    '<path d="M200 120c40 20 60 50 60 80-30 0-60-20-60-80Z" opacity=".9"/>' +
+    '<path d="M200 280c-40-20-60-50-60-80 30 0 60 20 60 80Z" opacity=".9"/>' +
+    '</svg></div>';
+  document.getElementById("hero").innerHTML = DECO +
+    '<div class="brand"><div class="logo">' + ICONS.leaf + "</div>" +
+      '<div class="brand-txt"><span class="brand-name">' + esc(C.name) + "</span>" +
+      (C.nameLatin ? '<span class="brand-sub">' + esc(C.nameLatin) + "</span>" : "") + "</div></div>" +
+    '<span class="eyebrow">' + esc(C.kicker) + "</span>" +
+    "<h1>" + esc(C.headline) + " <em>" + esc(C.headlineAccent) + "</em></h1>" +
+    '<p class="lead">' + esc(C.lead) + "</p>" +
+    '<div class="cta-row">' + btnWa("hero") + btnCall("hero") + "</div>" +
+    '<ul class="hero-facts">' + C.facts.map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") + "</ul>";
+
+  /* ===== قسم ليه أنا ===== */
+  var whyHTML = '<section class="sec" id="why"><div class="wrap">' +
+    head(C.why.kicker, C.why.title, C.why.sub) +
+    '<div class="why-grid">' +
+    C.why.items.map(function (it, i) {
+      return '<article class="why-card reveal" style="transition-delay:' + (i * 80) + 'ms">' +
+        '<div class="why-ico">' + (ICONS[it.icon] || ICONS.leaf) + "</div>" +
+        "<div><h3>" + esc(it.title) + "</h3><p>" + esc(it.text) + "</p></div></article>";
+    }).join("") + "</div></div></section>";
+
+  /* ===== المنيو ===== */
+  var menuHTML = '<section class="sec" id="menu"><div class="wrap">' +
+    head(C.menu.kicker, C.menu.title, C.menu.sub) +
+    '<div class="menu-card reveal">' +
+    C.menu.items.map(function (it) {
+      return '<div class="menu-item"><div class="mi-main"><div class="mi-name">' + esc(it.name) + "</div>" +
+        (it.desc ? '<div class="mi-desc">' + esc(it.desc) + "</div>" : "") +
+        '</div><span class="mi-price">' + esc(it.price) + "</span></div>";
+    }).join("") + "</div>" +
+    '<p class="menu-note reveal">' + ICONS.info + "<span>" + esc(C.menu.note) + "</span></p>" +
+    "</div></section>";
+
+  /* ===== آراء العملاء ===== */
+  var revHTML = '<section class="sec" id="reviews"><div class="wrap">' +
+    head(C.reviews.kicker, C.reviews.title, "") +
+    '<div class="rev-grid">' +
+    C.reviews.items.map(function (r, i) {
+      var s = Math.max(0, Math.min(5, parseInt(r.stars, 10) || 5));
+      var stars = "";
+      for (var k = 0; k < 5; k++) stars += k < s ? "★" : '<span style="opacity:.25">★</span>';
+      return '<article class="rev-card reveal" style="transition-delay:' + (i * 80) + 'ms">' +
+        '<span class="rev-quote" aria-hidden="true">”</span>' +
+        '<div class="rev-stars" role="img" aria-label="' + s + ' من 5">' + stars + "</div>" +
+        '<p class="rev-text">' + esc(r.text) + "</p>" +
+        '<div class="rev-who"><div class="rev-av">' + esc(String(r.name).charAt(0)) + "</div>" +
+        "<div><div class=\"rev-name\">" + esc(r.name) + '</div><div class="rev-meta">' + esc(r.meta) + "</div></div>" +
+        "</div></article>";
+    }).join("") + "</div></div></section>";
+
+  /* ===== أوقات العمل والعنوان والخريطة ===== */
+  var MAPSVG = '<svg viewBox="0 0 400 200" aria-hidden="true">' +
+    '<rect width="400" height="200" fill="#E9EFE9"/>' +
+    '<g stroke="#D3DED3" stroke-width="12" stroke-linecap="round">' +
+    '<path d="M-10 55H410"/><path d="M-10 150H410"/><path d="M85 -10V210"/><path d="M300 -10V210"/></g>' +
+    '<g fill="#DCE7DC"><rect x="105" y="70" width="58" height="30" rx="5"/><rect x="180" y="70" width="40" height="30" rx="5"/>' +
+    '<rect x="105" y="110" width="40" height="26" rx="5"/><rect x="230" y="165" width="52" height="26" rx="5"/>' +
+    '<rect x="318" y="70" width="60" height="70" rx="6"/></g>' +
+    '<path d="M0 175 Q110 140 190 100 T400 35" stroke="#D9C98C" stroke-width="9" fill="none" opacity=".85"/>' +
+    '<circle cx="200" cy="100" r="30" fill="#0E3B2E" opacity=".07"/></svg>';
+
+  var today = new Date().getDay();
+  var visitHTML = '<section class="sec" id="visit"><div class="wrap">' +
+    head(C.visit.kicker, C.visit.title, "") +
+    '<div class="visit-grid">' +
+      '<div class="visit-card reveal"><h3>' + ICONS.clock + esc(C.visit.hoursTitle) + "</h3>" +
+        C.visit.hours.map(function (h) {
+          var on = (h.dayIdx || []).indexOf(today) > -1;
+          return '<div class="hours-row' + (on ? " now" : "") + '"><span>' + esc(h.days) +
+            (on ? ' <em class="today">النهاردة</em>' : "") +
+            "</span><span>" + esc(h.time) + "</span></div>";
+        }).join("") +
+        '<p class="menu-note" style="margin-top:12px">' + ICONS.info + "<span>" + esc(C.visit.hoursNote) + "</span></p>" +
+      "</div>" +
+      '<div class="visit-card reveal" style="transition-delay:80ms"><h3>' + ICONS.pin + esc(C.visit.addrTitle) + "</h3>" +
+        '<p class="addr">' + esc(C.visit.address) + "<small>" + esc(C.visit.addressNote) + "</small></p>" +
+        '<a class="map-box" href="' + esc(C.visit.mapUrl) + '" target="_blank" rel="noopener" ' +
+          'aria-label="' + esc(C.visit.mapLabel) + '">' + MAPSVG +
+          '<span class="map-pin">' + ICONS.pin + "</span></a>" +
+        '<a class="map-btn" href="' + esc(C.visit.mapUrl) + '" target="_blank" rel="noopener">' +
+          ICONS.external + "<span>" + esc(C.visit.mapLabel) + "</span></a>" +
+      "</div>" +
+    "</div></div></section>";
+
+  /* ===== السوشيال ===== */
+  var socialHTML = '<section class="sec" id="follow"><div class="wrap">' +
+    head(C.social.kicker, C.social.title, "") +
+    '<div class="social reveal">' +
+    C.social.links.map(function (l) {
+      return '<a class="soc" href="' + esc(socialHref(l.url)) + '" target="_blank" rel="noopener" ' +
+        'aria-label="' + esc(l.name) + '">' + (ICONS[l.icon] || ICONS.external) + "<span>" + esc(l.name) + "</span></a>";
+    }).join("") + "</div></div></section>";
+
+  document.getElementById("main").innerHTML = whyHTML + menuHTML + revHTML + visitHTML + socialHTML;
+
+  /* ===== الفوتر ===== */
+  document.getElementById("footer").innerHTML = '<div class="wrap">' +
+    '<div class="f-brand"><div class="logo">' + ICONS.leaf + "</div>" +
+      '<div class="brand-txt"><span class="brand-name">' + esc(C.name) + "</span>" +
+      (C.nameLatin ? '<span class="brand-sub">' + esc(C.nameLatin) + "</span>" : "") + "</div></div>" +
+    "<p>" + esc(C.footer.about) + "</p>" +
+    '<div class="f-links">' +
+      '<a href="' + waHref() + '" target="_blank" rel="noopener">' + esc(C.orderLabel) + "</a>" +
+      '<a href="' + telHref() + '"><span class="num">' + esc(C.phoneDisplay) + "</span></a>" +
+      '<a href="' + esc(C.visit.mapUrl) + '" target="_blank" rel="noopener">الموقع على الخريطة</a>' +
+    "</div>" +
+    '<div class="f-copy">' + esc(C.footer.copy) + "</div></div>";
+
+  /* ===== الشريط السفلي (موبايل) ===== */
+  document.getElementById("bar").innerHTML = btnWa("bar") + btnCall("bar");
+
+  /* ===== حركة خفيفة عند التمرير ===== */
+  var items = document.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+      });
+    }, { rootMargin: "0px 0px -50px 0px", threshold: 0 });
+    for (var i = 0; i < items.length; i++) io.observe(items[i]);
+  } else {
+    for (var j = 0; j < items.length; j++) items[j].classList.add("in");
+  }
+
+  /* ===== عنوان التاب ===== */
+  document.title = C.name + " | " + C.headline + " " + C.headlineAccent;
+})();
+</script>
+</body>
+</html>
