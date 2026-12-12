@@ -192,6 +192,21 @@ body{
 }
 .foot .dot{opacity:.5}
 
+/* ---------- toast + تنبيه منطقة الرفع ---------- */
+.toast{
+  position:fixed;left:50%;bottom:18px;transform:translate(-50%,14px);
+  max-width:calc(100% - 28px);background:#17332c;color:#fff;
+  font-size:12.5px;font-weight:600;line-height:1.6;text-align:center;
+  padding:9px 15px;border-radius:999px;box-shadow:0 8px 22px rgba(0,0,0,.22);
+  opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;z-index:50;
+}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.drop.need{border-color:#b0473c;background:#fdf3f2;animation:need .5s ease-out 2}
+@keyframes need{
+  0%,100%{box-shadow:0 0 0 0 rgba(176,71,60,0)}
+  50%{box-shadow:0 0 0 4px rgba(176,71,60,.16)}
+}
+
 </style>
 </head>
 <body>
@@ -281,6 +296,7 @@ body{
     <span class="dot">•</span>
     <span>TF-IDF/BM25 + تجريد عربي + قاموس مرادفات</span>
   </footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </div>
 
 <script>
@@ -855,6 +871,25 @@ body{
       '<div class="empty"><strong>' + esc(title || 'مفيش نتايج') + '</strong>' + esc(msg) + '</div>';
   }
 
+  var toastT = null;
+  function toast(msg) {
+    var el = $('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('on');
+    clearTimeout(toastT);
+    toastT = setTimeout(function () { el.classList.remove('on'); }, 2800);
+  }
+  function flagDrop() {
+    var d = $('drop');
+    if (!d) return;
+    d.classList.remove('need');
+    void d.offsetWidth;
+    d.classList.add('need');
+    setTimeout(function () { d.classList.remove('need'); }, 2200);
+    d.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
+
   function tokenize(text) {
     var re = /\S+/g, m, out = [];
     while ((m = re.exec(text))) out.push({ s: m.index, e: m.index + m[0].length, w: m[0] });
@@ -905,7 +940,9 @@ body{
   function search(q) {
     q = (q || '').trim();
     if (!state.files.length) {
-      renderEmpty('ارفع ملف أو الزق نص الأول، وبعدها اسأل بأي صيغة تحبها.', 'لسه مفيش ملفات');
+      toast('حمّل ملف الأول — اختار ملف أو الزق نص، وبعدها دوّر');
+      flagDrop();
+      renderEmpty('ارفع ملف أو الزق نص الأول، وبعدها اسأل بأي صيغة تحبها.', 'حمّل ملف الأول');
       return;
     }
     if (!q) {
