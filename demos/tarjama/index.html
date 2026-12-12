@@ -115,7 +115,7 @@ textarea:focus{outline:2px solid #99f6e4;border-color:#14b8a6}
   <section class="card">
     <div class="label-row">
       <span id="in-label">النص بالعامية</span>
-      <span class="count" id="in-count">0 حرف</span>
+      <span class="count" id="in-count">٠ حرف</span>
     </div>
     <textarea id="input" rows="6" placeholder="اكتب أو الزق النص هنا…"></textarea>
     <div class="row">
@@ -940,6 +940,17 @@ textarea:focus{outline:2px solid #99f6e4;border-color:#14b8a6}
   var $ = function (id) { return document.getElementById(id); };
   var state = { dir: 'c2f' };
 
+  /* أرقام عربية-هندية + جمع عربي: ١ مفرد، ٢ مثنى، ٣-١٠ جمع، ١١+ مفرد */
+  var AR_D = '٠١٢٣٤٥٦٧٨٩';
+  function ar(v) { return String(v).replace(/[0-9]/g, function (d) { return AR_D[+d]; }); }
+  function charsPhrase(n) { return n === 1 ? 'حرف واحد' : n === 2 ? 'حرفين' : ar(n) + ' ' + (n <= 10 ? 'أحرف' : 'حرف'); }
+  function statPhrase(changed, total) {
+    if (total === 0) return 'مفيش كلمات';
+    if (total === 1) return changed ? 'الكلمة الوحيدة اتغيرت' : 'الكلمة زي ما هي';
+    if (total === 2) return changed === 2 ? 'الكلمتين اتغيروا' : changed === 1 ? 'كلمة من كلمتين اتغيرت' : 'ولا كلمة اتغيرت';
+    return ar(changed) + ' من ' + ar(total) + ' ' + (total <= 10 ? 'كلمات' : 'كلمة') + ' اتغيرت';
+  }
+
   var SAMPLES = {
     c2f: [
       'انا مش عارف اعمل ايه، الشغل بقى كتير أوي ومفيش وقت.',
@@ -984,7 +995,7 @@ textarea:focus{outline:2px solid #99f6e4;border-color:#14b8a6}
 
   function run() {
     var text = $('input').value;
-    $('in-count').textContent = text.length + ' حرف';
+    $('in-count').textContent = charsPhrase(text.length);
     if (!text.trim()) {
       $('output').className = 'output empty';
       $('output').textContent = 'النتيجة هتظهر هنا، والكلمات اللي اتغيرت هتبقى مظللة.';
@@ -995,13 +1006,13 @@ textarea:focus{outline:2px solid #99f6e4;border-color:#14b8a6}
     var r = T.translate(text, state.dir);
     $('output').className = 'output';
     $('output').innerHTML = r.html;
-    $('out-count').textContent = r.plain.length + ' حرف';
-    $('stat').textContent = r.changed + ' من ' + r.total + ' كلمة اتغيرت';
+    $('out-count').textContent = charsPhrase(r.plain.length);
+    $('stat').textContent = statPhrase(r.changed, r.total);
   }
 
   var timer = null;
   $('input').addEventListener('input', function () {
-    $('in-count').textContent = $('input').value.length + ' حرف';
+    $('in-count').textContent = charsPhrase($('input').value.length);
     clearTimeout(timer);
     timer = setTimeout(run, 260);
   });
@@ -1040,7 +1051,7 @@ textarea:focus{outline:2px solid #99f6e4;border-color:#14b8a6}
     return ok;
   }
 
-  $('dict-size').textContent = T.count('c2f') + ' للعامية و' + T.count('f2c') + ' للفصحى';
+  $('dict-size').textContent = ar(T.count('c2f')) + ' للعامية و' + ar(T.count('f2c')) + ' للفصحى';
   updateLabels();
   run();
 })();
