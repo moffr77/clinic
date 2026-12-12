@@ -176,12 +176,12 @@
     <section id="viewCustomer">
       <div id="custForm">
         <div class="card">
-          <h2 class="sec"><span class="n">١</span> اختار المنتجات</h2>
+          <h2 class="sec"><span class="n">1</span> اختار المنتجات</h2>
           <div id="productList"></div>
         </div>
 
         <div class="card">
-          <h2 class="sec"><span class="n">٢</span> ميعاد الاستلام</h2>
+          <h2 class="sec"><span class="n">2</span> ميعاد الاستلام</h2>
           <div class="row2">
             <label class="field"><span>يوم الاستلام</span><input type="date" id="fDate"></label>
             <label class="field"><span>الساعة</span><select id="fTime"></select></label>
@@ -191,7 +191,7 @@
         </div>
 
         <div class="card">
-          <h2 class="sec"><span class="n">٣</span> بياناتك</h2>
+          <h2 class="sec"><span class="n">3</span> بياناتك</h2>
           <label class="field"><span>الاسم</span><input type="text" id="fName" placeholder="مثال: أحمد سيد" autocomplete="name"></label>
           <label class="field"><span>الموبايل (واتساب)</span><input type="tel" id="fPhone" placeholder="01xxxxxxxxx" inputmode="tel" autocomplete="tel"></label>
           <label class="field"><span>ملاحظات (اختياري)</span><input type="text" id="fNote" placeholder="مثال: اكتبوا اسم على التورتة"></label>
@@ -443,11 +443,11 @@
       items.forEach(function(it){
         var q = Number(it.qty);
         if (isNaN(q) || q <= 0) {
-          errors.push({ field:"items", code:"zero", msg:"الكمية لازم تكون ١ على الأقل في «" + (it.name || it.id) + "»." });
+          errors.push({ field:"items", code:"zero", msg:"الكمية لازم تكون 1 على الأقل في «" + (it.name || it.id) + "»." });
         } else if (Math.floor(q) !== q) {
           errors.push({ field:"items", code:"fraction", msg:"الكمية لازم تكون رقم صحيح في «" + (it.name || it.id) + "»." });
         } else if (q > 50) {
-          errors.push({ field:"items", code:"max", msg:"أقصى كمية للمنتج الواحد ٥٠. كلّم المحل لو محتاج أكتر." });
+          errors.push({ field:"items", code:"max", msg:"أقصى كمية للمنتج الواحد 50. كلّم المحل لو محتاج أكتر." });
         }
       });
     }
@@ -457,7 +457,7 @@
     } else if (draft.date < today) {
       errors.push({ field:"date", code:"past", msg:"اليوم اللي اخترته عدّى. اختار يوم النهاردة أو بعده." });
     } else if (draft.date > addDays(today, 45)) {
-      errors.push({ field:"date", code:"far", msg:"أقصى مدة للحجز ٤٥ يوم قدام." });
+      errors.push({ field:"date", code:"far", msg:"أقصى مدة للحجز 45 يوم قدام." });
     }
 
     if (!draft.time) {
@@ -476,7 +476,7 @@
     if (!draft.phone) {
       errors.push({ field:"phone", code:"missing", msg:"اكتب رقم الموبايل عشان المحل يكلّمك." });
     } else if (!validPhone(draft.phone)) {
-      errors.push({ field:"phone", code:"invalid", msg:"رقم الموبايل مش صح. اكتبه ١١ رقم زي 01012345678." });
+      errors.push({ field:"phone", code:"invalid", msg:"رقم الموبايل مش صح. اكتبه 11 رقم زي 01012345678." });
     }
 
     if (draft.date && draft.date >= today && errors.every(function(e){ return e.field !== "date"; })) {
